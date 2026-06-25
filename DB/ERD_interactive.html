@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>똑디 DB ERD — 인터랙티브 전체 구조도</title>
+<style>
+  :root {
+    --purple: #7F77DD; --purple-deep: #534AB7; --purple-pale: #EEEDFE;
+    --ink: #2B2A33; --ink-soft: #6B6A78; --line: #E3E1F5; --bg: #F3F2FB;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Apple SD Gothic Neo','Pretendard',-apple-system,'Segoe UI',sans-serif; color: var(--ink); background: var(--bg); }
+
+  header {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 20;
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    color: white; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.2rem; box-shadow: 0 2px 10px rgba(83,74,183,.25);
+  }
+  header .title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: .5rem; }
+  header .title .sub { font-size: .76rem; font-weight: 400; opacity: .85; }
+  header a.back {
+    color: white; text-decoration: none; font-size: .8rem; background: rgba(255,255,255,.18);
+    padding: .4rem .85rem; border-radius: 999px; transition: background .15s;
+  }
+  header a.back:hover { background: rgba(255,255,255,.32); }
+
+  #stage { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow: hidden; cursor: grab; }
+  #stage.dragging { cursor: grabbing; }
+  svg#erd { width: 100%; height: 100%; display: block; }
+
+  .table-node rect.head { stroke: rgba(0,0,0,.08); }
+  .table-node rect.body { fill: white; stroke: var(--line); }
+  .table-node text.tname { fill: white; font-weight: 700; font-size: 14px; font-family: 'SF Mono','Consolas',monospace; }
+  .table-node text.tbadge { fill: rgba(255,255,255,.85); font-size: 10px; font-weight: 700; }
+  .row-bg { fill: transparent; }
+  .row-bg.odd { fill: rgba(0,0,0,.015); }
+  text.colname { font-family: 'SF Mono','Consolas',monospace; font-size: 12.5px; fill: var(--ink); }
+  text.coltype { font-family: 'SF Mono','Consolas',monospace; font-size: 11px; fill: var(--ink-soft); text-anchor: end; }
+  circle.dot-pk { fill: #E8A23D; }
+  circle.dot-fk { fill: #378ADD; }
+  circle.dot-plain { fill: #D8D6EE; }
+
+  path.edge { fill: none; stroke: #C9C5EE; stroke-width: 1.6; }
+  path.edge.active { stroke: var(--purple-deep); stroke-width: 2.6; }
+  circle.edge-end { fill: var(--purple-deep); }
+
+  .table-node { transition: opacity .15s; }
+  .table-node.dim { opacity: .25; }
+  .table-node.standalone rect.body { stroke-dasharray: 5 4; }
+
+  /* floating UI */
+  .panel {
+    position: fixed; z-index: 15; background: white; border: 1px solid var(--line);
+    border-radius: 14px; box-shadow: 0 6px 20px rgba(83,74,183,.14); padding: .7rem;
+  }
+  #legend { top: 72px; left: 16px; font-size: .78rem; min-width: 168px; }
+  #legend h4 { margin: 0 0 .5rem; font-size: .72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+  #legend .item { display: flex; align-items: center; gap: .5rem; padding: .2rem 0; cursor: pointer; user-select: none; }
+  #legend .item.off { opacity: .35; }
+  #legend .sw { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+  #legend .item span.cnt { color: var(--ink-soft); margin-left: auto; font-size: .72rem; }
+
+  #zoomctl { top: 72px; right: 16px; display: flex; flex-direction: column; gap: .4rem; padding: .5rem; }
+  #zoomctl button {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: white;
+    color: var(--purple-deep); font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  }
+  #zoomctl button:hover { background: var(--purple-pale); }
+  #zoomctl .pct { text-align: center; font-size: .72rem; color: var(--ink-soft); }
+
+  #hint {
+    position: fixed; bottom: 14px; left: 16px; z-index: 15; font-size: .74rem; color: var(--ink-soft);
+    background: rgba(255,255,255,.85); padding: .45rem .8rem; border-radius: 999px; border: 1px solid var(--line);
+  }
+
+  #tooltip {
+    position: fixed; z-index: 30; pointer-events: none; max-width: 280px; font-size: .76rem;
+    background: #2B2A33; color: white; padding: .55rem .75rem; border-radius: 10px; line-height: 1.45;
+    opacity: 0; transition: opacity .1s; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">똑디 DB ERD <span class="sub">— 인터랙티브 전체 구조도 (29 tables)</span></div>
+  <a class="back" href="ERD.html">상세 명세 / MySQL 가이드 보기 →</a>
+</header>
+
+<div id="stage">
+  <svg id="erd">
+    <g id="canvas"></g>
+  </svg>
+</div>
+
+<div class="panel" id="legend">
+  <h4>도메인</h4>
+  <div id="legend-items"></div>
+</div>
+
+<div class="panel" id="zoomctl">
+  <button id="zin" title="확대 (+ / 휠 위로)">+</button>
+  <div class="pct" id="zpct">100%</div>
+  <button id="zout" title="축소 (- / 휠 아래로)">−</button>
+  <button id="zfit" title="전체 보기 (0)" style="font-size:.62rem;">FIT</button>
+</div>
+
+<div id="hint">드래그로 이동 · 휠로 확대/축소 · 테이블에 마우스를 올리면 연결 관계 강조 · 범례 클릭으로 도메인 필터</div>
+<div id="tooltip"></div>
+
+<script>
+(function () {
+  const HEADER_H = 32, ROW_H = 22, BOX_W = 260;
+
+  const GROUPS = {
+    accounts:   { label: '회원/허브',        color: '#7F77DD' },
+    engagement: { label: '게이미피케이션',    color: '#378ADD' },
+    assets:     { label: '자산관리 (OCR)',    color: '#0E7490' },
+    recommend:  { label: '처방전/토큰',       color: '#7C3AED' },
+    community:  { label: '커뮤니티',          color: '#C2569B' },
+    graph:      { label: '지식 그래프',       color: '#2FA37C' },
+    finlife:    { label: '예·적금',           color: '#C9971F' },
+    commodity:  { label: '현물 시세',         color: '#8B8FA3' },
+    quiz:       { label: '퀴즈/풀이이력',     color: '#E2574C' },
+    chatbot:    { label: 'RAG 챗봇',          color: '#4B5563' },
+  };
+
+  // table name -> {x, y, group, cols:[{n,t,d}], standalone}
+  const T = {
+    accounts_user: { x: 1000, y: 350, group: 'accounts', cols: [
+      ['id','INT','서로게이트 키'],
+      ['username','VARCHAR(150)','로그인 ID, UNIQUE'],
+      ['password','VARCHAR(128)','Django 해시 저장, 평문 절대 저장 안 함'],
+      ['email','VARCHAR(254)','연락처'],
+      ['nickname','VARCHAR(150)','게시글/프로필 표시명'],
+      ['interest_stocks','VARCHAR(255)','관심 종목 티커 콤마 목록, 영상검색 기본값'],
+      ['profile_image','VARCHAR(255)','업로드 아바타 경로'],
+      ['points','INT','게이미피케이션 포인트'],
+      ['level','VARCHAR(20)','포인트 기반 등급'],
+      ['age','INT','F1309 연령대 분기'],
+      ['investment_experience','VARCHAR(50)','초보/중수/고수 자기응답'],
+      ['preferred_asset_types','VARCHAR(255)','선호 자산 콤마 목록'],
+      ['knowledge_score','FLOAT','graph_userknowledge 평균, F1309 70점 분기'],
+      ['has_pet','BOOLEAN','buddy_pet 존재 캐시'],
+      ['pet_name','VARCHAR(50)','buddy_pet.name 캐시'],
+      ['date_joined','DATETIME','가입일'],
+    ]},
+    buddy_pet: { x: 1360, y: 150, group: 'engagement', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id, UNIQUE(1:1)'],
+      ['name','VARCHAR(50)','펫 이름'],
+      ['pet_type','VARCHAR(20)','품종(코스메틱)'],
+      ['level','INT','exp가 level*100 넘으면 증가'],
+      ['exp','INT','경험치'],
+      ['affection','INT','호감도, 챗봇 어조 결정'],
+      ['toys_count','INT','보유 장난감 수'],
+      ['toys_earned_today','INT','일일 보상 상한 카운터'],
+      ['food_count','INT','보유 먹이 수'],
+      ['food_earned_today','INT','오늘 획득 먹이 수'],
+      ['last_toy_date','DATE','먹이·장난감 공통 일일 리셋 기준'],
+      ['items','JSON','보유 코스메틱 id 목록'],
+      ['equipped_item','VARCHAR(50)','착용 중 아이템, null 가능'],
+      ['equipped_background','VARCHAR(50)','배경 코스메틱, 기본 background_01'],
+    ]},
+    assets_asset: { x: 1360, y: 496, group: 'assets', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['category','VARCHAR(32)','HOLD_INVEST / INSURANCE_PENSION / REAL_ESTATE_ETC'],
+      ['group','VARCHAR(50)','캡처 소제목(은행/증권 등)'],
+      ['asset_type','VARCHAR(32)','DEPOSIT/SAVINGS/STOCK/ETF/FUND/CRYPTO 등'],
+      ['institution','VARCHAR(100)','기관명, 표시용'],
+      ['item_name','VARCHAR(200)','항목명, 업서트 키'],
+      ['amount','BIGINT','평가금액(원)'],
+      ['quantity','DECIMAL(24,8)','보유 수량, nullable'],
+      ['current_price','DECIMAL(18,2)','1주당 현재가, nullable'],
+      ['memo','TEXT','사용자 메모'],
+      ['snapshot_date','DATE','마지막 갱신일'],
+      ['created_at','DATETIME',''],
+      ['updated_at','DATETIME',''],
+    ], isNew: true},
+    assets_assetsnapshotlog: { x: 1360, y: 850, group: 'assets', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['captured_at','DATETIME','스냅샷 저장 시각'],
+      ['total_amount','BIGINT','전체 자산 합계(원)'],
+      ['category_totals','JSON','카테고리별 합계 맵'],
+      ['source_image','VARCHAR(255)','업로드 이미지 경로, nullable'],
+      ['raw_ocr_json','JSON','OCR 원본 응답, nullable'],
+    ], isNew: true},
+    recommend_tickersymbolcache: { x: 1680, y: 496, group: 'recommend', cols: [
+      ['id','INT',''],
+      ['item_name','VARCHAR(200)','종목명, UNIQUE'],
+      ['ticker','VARCHAR(20)','티커 심볼'],
+      ['market','VARCHAR(20)','KR / US / ""'],
+      ['updated_at','DATETIME','auto_now'],
+    ], isNew: true, standalone: true},
+    recommend_prescription: { x: 1680, y: 680, group: 'recommend', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['created_at','DATETIME',''],
+      ['tier_at_creation','SMALLINT UNSIGNED','발행 시 사용자 티어'],
+      ['cost_type','VARCHAR(10)','free / token'],
+      ['recommendation_content','JSON','처방전 탭 내용'],
+      ['market_report_content','JSON','시황분석 탭 내용'],
+    ], isNew: true},
+    recommend_tokenchargerequest: { x: 1680, y: 900, group: 'recommend', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['requested_tokens','INT UNSIGNED','신청 토큰 수'],
+      ['amount_won','INT UNSIGNED','입금 금액(원)'],
+      ['status','VARCHAR(10)','pending / approved / rejected'],
+      ['created_at','DATETIME',''],
+      ['processed_at','DATETIME','승인/거절 시각, nullable'],
+    ], isNew: true},
+    community_post: { x: 620, y: 150, group: 'community', cols: [
+      ['id','INT',''],
+      ['asset_id','VARCHAR(50)','외부 JSON 자산 카탈로그 키, FK 아님'],
+      ['title','VARCHAR(200)','제목'],
+      ['content','TEXT','본문'],
+      ['image','VARCHAR(255)','첨부 이미지, nullable'],
+      ['post_type','VARCHAR(20)','discussion / journal / poll'],
+      ['diagnosis_codes','JSON','진단 코드 목록'],
+      ['author_mastery_snapshot','FLOAT','작성 시 mastery'],
+      ['view_count','INT UNSIGNED','조회수'],
+      ['author_id','INT','→ accounts_user.id'],
+      ['created_at','DATETIME',''],
+      ['updated_at','DATETIME',''],
+    ]},
+    community_postlike: { x: 620, y: 510, group: 'community', cols: [
+      ['id','INT',''],
+      ['post_id','INT','→ community_post.id'],
+      ['user_id','INT','→ accounts_user.id'],
+      ['created_at','DATETIME',''],
+    ]},
+    community_comment: { x: 620, y: 690, group: 'community', cols: [
+      ['id','INT',''],
+      ['post_id','INT','→ community_post.id'],
+      ['author_id','INT','→ accounts_user.id'],
+      ['content','TEXT','댓글 본문'],
+      ['author_mastery_snapshot','FLOAT','작성 시 mastery'],
+      ['created_at','DATETIME',''],
+      ['updated_at','DATETIME',''],
+    ]},
+    community_datacard: { x: 620, y: 900, group: 'community', cols: [
+      ['id','INT',''],
+      ['post_id','INT','→ community_post.id'],
+      ['card_type','VARCHAR(20)','deposit/saving/stock/dart/news/video/prescription'],
+      ['external_id','VARCHAR(120)','외부 ID'],
+      ['title','VARCHAR(200)',''],
+      ['subtitle','VARCHAR(200)',''],
+      ['url','VARCHAR(500)',''],
+      ['payload','JSON','추가 데이터'],
+      ['created_at','DATETIME',''],
+    ]},
+    community_poll: { x: 900, y: 150, group: 'community', cols: [
+      ['id','INT',''],
+      ['post_id','INT','→ community_post.id, UNIQUE(1:1)'],
+      ['question','VARCHAR(200)','투표 질문'],
+      ['closes_at','DATETIME','마감 시각, nullable'],
+      ['created_at','DATETIME',''],
+    ]},
+    community_vote: { x: 900, y: 370, group: 'community', cols: [
+      ['id','INT',''],
+      ['poll_id','INT','→ community_poll.id'],
+      ['voter_id','INT','→ accounts_user.id'],
+      ['choice','VARCHAR(10)','agree / disagree'],
+      ['mastery_snapshot','FLOAT','투표 시 mastery'],
+      ['created_at','DATETIME',''],
+      ['updated_at','DATETIME',''],
+    ]},
+    graph_concept: { x: 1720, y: 150, group: 'graph', cols: [
+      ['id','INT',''],
+      ['name','VARCHAR(100)','개념명, UNIQUE'],
+      ['category','VARCHAR(50)','노드 그룹/색상'],
+      ['description','TEXT','상세 패널 설명'],
+    ]},
+    graph_userknowledge: { x: 1720, y: 320, group: 'graph', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['concept_id','INT','→ graph_concept.id'],
+      ['mastery_level','FLOAT','correct/attempts, 0.0~1.0'],
+      ['correct_count','INT',''],
+      ['total_attempts','INT',''],
+      ['last_updated','DATETIME',''],
+    ]},
+    graph_relationship: { x: 1720, y: 556, group: 'graph', cols: [
+      ['id','INT',''],
+      ['from_concept_id','INT','→ graph_concept.id (간선 시작)'],
+      ['to_concept_id','INT','→ graph_concept.id (간선 끝)'],
+      ['relation_type','VARCHAR(50)','상위/하위/관련'],
+    ]},
+    finlife_depositproducts: { x: 40, y: 40, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['fin_prdt_cd','VARCHAR(100)','외부 API 코드, UNIQUE, 중복판별 키'],
+      ['kor_co_nm','VARCHAR(100)','금융회사명'],
+      ['fin_prdt_nm','VARCHAR(100)','상품명'],
+      ['etc_note','TEXT',''],
+      ['join_deny','INT',''],
+      ['join_member','TEXT',''],
+      ['join_way','TEXT',''],
+      ['spcl_cnd','TEXT','우대조건'],
+    ]},
+    finlife_depositoptions: { x: 40, y: 310, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['product_id','INT','→ finlife_depositproducts.id'],
+      ['fin_prdt_cd','VARCHAR(100)',''],
+      ['intr_rate_type_nm','VARCHAR(100)','단리/복리'],
+      ['intr_rate','FLOAT','-1 = API 미제공'],
+      ['intr_rate2','FLOAT','최고 우대금리'],
+      ['save_trm','INT','저축기간(개월)'],
+    ]},
+    finlife_depositsubscription: { x: 320, y: 310, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['option_id','INT','→ finlife_depositoptions.id'],
+      ['joined_at','DATETIME','가입 클릭 시각'],
+    ], isNew: true},
+    finlife_savingproducts: { x: 40, y: 576, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['fin_prdt_cd','VARCHAR(100)','UNIQUE'],
+      ['kor_co_nm','VARCHAR(100)',''],
+      ['fin_prdt_nm','VARCHAR(100)',''],
+      ['etc_note','TEXT',''],
+      ['join_deny','INT',''],
+      ['join_member','TEXT',''],
+      ['join_way','TEXT',''],
+      ['spcl_cnd','TEXT',''],
+    ]},
+    finlife_savingoptions: { x: 40, y: 846, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['product_id','INT','→ finlife_savingproducts.id'],
+      ['fin_prdt_cd','VARCHAR(100)',''],
+      ['intr_rate_type_nm','VARCHAR(100)',''],
+      ['rsrv_type_nm','VARCHAR(100)','정액적립식/자유적립식, 적금 전용'],
+      ['intr_rate','FLOAT',''],
+      ['intr_rate2','FLOAT',''],
+      ['save_trm','INT',''],
+    ]},
+    finlife_savingsubscription: { x: 320, y: 846, group: 'finlife', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['option_id','INT','→ finlife_savingoptions.id'],
+      ['joined_at','DATETIME',''],
+    ], isNew: true},
+    commodity_commodityprice: { x: 40, y: 1140, group: 'commodity', cols: [
+      ['id','INT',''],
+      ['asset_type','VARCHAR(10)','enum: gold, silver'],
+      ['date','DATE','거래일'],
+      ['price','DECIMAL(12,2)','종가, 반올림오차 방지로 DECIMAL'],
+    ], isNew: true, standalone: true},
+    quiz_quizquestion: { x: 2020, y: 150, group: 'quiz', cols: [
+      ['id','INT',''],
+      ['number','INT','원본 JSON id(1~600), UNIQUE 중복판별 키'],
+      ['category','VARCHAR(20)','일반/증권/채권/예금적금/보험/부동산'],
+      ['type','VARCHAR(20)','경제이론/상황판단/지식/사고력/시사'],
+      ['level','INT','1~5'],
+      ['question','TEXT','문제 본문'],
+      ['answer_index','INT','1-based 정답 위치'],
+      ['source_name','VARCHAR(150)','출처명'],
+      ['source_type','VARCHAR(50)','출처 유형'],
+      ['source_detail','VARCHAR(255)','출처 상세'],
+      ['explanation','TEXT','정답 해설'],
+      ['weakness','VARCHAR(255)','측정 약점, concept.name과 동일값'],
+      ['feedback','TEXT','약점 보완 코칭'],
+      ['concept_id','INT','→ graph_concept.id, nullable'],
+    ], isNew: true},
+    quiz_quizoption: { x: 2020, y: 540, group: 'quiz', cols: [
+      ['id','INT',''],
+      ['question_id','INT','→ quiz_quizquestion.id'],
+      ['order','INT','1~4, ①②③④와 매칭'],
+      ['content','TEXT','선택지 본문'],
+      ['is_correct','BOOLEAN',''],
+    ], isNew: true},
+    quiz_quizattempt: { x: 2020, y: 732, group: 'quiz', cols: [
+      ['id','INT',''],
+      ['user_id','INT','→ accounts_user.id'],
+      ['question_id','INT','→ quiz_quizquestion.id'],
+      ['selected_option_id','INT','→ quiz_quizoption.id, nullable'],
+      ['is_correct','BOOLEAN',''],
+      ['answered_at','DATETIME','풀이 시각'],
+    ], isNew: true},
+    chatbot_knowledgedocument: { x: 2340, y: 150, group: 'chatbot', cols: [
+      ['id','INT',''],
+      ['category','VARCHAR(20)','finlife/concept/quiz/commodity/service_guide'],
+      ['source_id','VARCHAR(100)','원본 PK 또는 가이드 슬러그'],
+      ['title','VARCHAR(200)',''],
+      ['content','TEXT','색인 텍스트'],
+      ['route_name','VARCHAR(50)','서비스 라우트 연결'],
+      ['updated_at','DATETIME','auto_now'],
+    ], standalone: true},
+    chatbot_chatsession: { x: 2340, y: 400, group: 'chatbot', cols: [
+      ['id','INT',''],
+      ['session_key','VARCHAR(64)','UUID, UNIQUE'],
+      ['created_at','DATETIME',''],
+    ]},
+    chatbot_chatmessage: { x: 2340, y: 548, group: 'chatbot', cols: [
+      ['id','INT',''],
+      ['session_id','INT','→ chatbot_chatsession.id'],
+      ['role','VARCHAR(10)','user / assistant'],
+      ['content','TEXT','메시지 본문'],
+      ['action','VARCHAR(10)','ANSWER/NAVIGATE/REFUSE (assistant 전용)'],
+      ['created_at','DATETIME',''],
+    ]},
+    chatbot_guardraillog: { x: 2340, y: 724, group: 'chatbot', cols: [
+      ['id','INT',''],
+      ['session_key','VARCHAR(64)','관련 세션 키'],
+      ['message','TEXT','차단된 메시지 원문'],
+      ['stage','VARCHAR(10)','regex / llm'],
+      ['reason','VARCHAR(255)','차단 사유'],
+      ['created_at','DATETIME',''],
+    ], standalone: true},
+  };
+
+  const EDGES = [
+    ['buddy_pet','user_id','accounts_user','id'],
+    ['assets_asset','user_id','accounts_user','id'],
+    ['assets_assetsnapshotlog','user_id','accounts_user','id'],
+    ['recommend_prescription','user_id','accounts_user','id'],
+    ['recommend_tokenchargerequest','user_id','accounts_user','id'],
+    ['community_post','author_id','accounts_user','id'],
+    ['community_postlike','user_id','accounts_user','id'],
+    ['community_postlike','post_id','community_post','id'],
+    ['community_comment','author_id','accounts_user','id'],
+    ['community_comment','post_id','community_post','id'],
+    ['community_datacard','post_id','community_post','id'],
+    ['community_poll','post_id','community_post','id'],
+    ['community_vote','poll_id','community_poll','id'],
+    ['community_vote','voter_id','accounts_user','id'],
+    ['graph_userknowledge','user_id','accounts_user','id'],
+    ['graph_userknowledge','concept_id','graph_concept','id'],
+    ['graph_relationship','from_concept_id','graph_concept','id'],
+    ['graph_relationship','to_concept_id','graph_concept','id'],
+    ['finlife_depositoptions','product_id','finlife_depositproducts','id'],
+    ['finlife_depositsubscription','option_id','finlife_depositoptions','id'],
+    ['finlife_depositsubscription','user_id','accounts_user','id'],
+    ['finlife_savingoptions','product_id','finlife_savingproducts','id'],
+    ['finlife_savingsubscription','option_id','finlife_savingoptions','id'],
+    ['finlife_savingsubscription','user_id','accounts_user','id'],
+    ['quiz_quizoption','question_id','quiz_quizquestion','id'],
+    ['quiz_quizattempt','question_id','quiz_quizquestion','id'],
+    ['quiz_quizattempt','selected_option_id','quiz_quizoption','id'],
+    ['quiz_quizattempt','user_id','accounts_user','id'],
+    ['quiz_quizquestion','concept_id','graph_concept','id'],
+    ['chatbot_chatmessage','session_id','chatbot_chatsession','id'],
+  ];
+
+  // ---- derive box geometry + fk-name set ----
+  const fkSet = new Set(); // "table.col"
+  EDGES.forEach(([ft, fc]) => fkSet.add(ft + '.' + fc));
+  Object.keys(T).forEach(name => {
+    const t = T[name];
+    t.w = BOX_W;
+    t.h = HEADER_H + t.cols.length * ROW_H;
+    t.name = name;
+  });
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  const canvas = document.getElementById('canvas');
+  const tooltip = document.getElementById('tooltip');
+
+  function showTip(html, evt) {
+    tooltip.innerHTML = html;
+    tooltip.style.left = (evt.clientX + 14) + 'px';
+    tooltip.style.top = (evt.clientY + 10) + 'px';
+    tooltip.style.opacity = 1;
+  }
+  function hideTip() { tooltip.style.opacity = 0; }
+
+  // ---- draw tables ----
+  Object.values(T).forEach(t => {
+    const g = el('g', { class: 'table-node' + (t.standalone ? ' standalone' : ''), 'data-table': t.name }, canvas);
+
+    el('rect', { class: 'body', x: t.x, y: t.y, width: t.w, height: t.h, rx: 10 }, g);
+    const headColor = GROUPS[t.group].color;
+    el('rect', { class: 'head', x: t.x, y: t.y, width: t.w, height: HEADER_H, rx: 10, fill: headColor }, g);
+    el('rect', { x: t.x, y: t.y + HEADER_H - 10, width: t.w, height: 10, fill: headColor }, g); // square off bottom of header
+    const tn = el('text', { class: 'tname', x: t.x + 12, y: t.y + 21 }, g);
+    tn.textContent = t.name;
+    if (t.isNew) {
+      const badge = el('text', { class: 'tbadge', x: t.x + t.w - 12, y: t.y + 20, 'text-anchor': 'end' }, g);
+      badge.textContent = 'NEW';
+    }
+
+    t.cols.forEach((c, i) => {
+      const [cname, ctype, desc] = c;
+      const rowY = t.y + HEADER_H + i * ROW_H;
+      if (i % 2 === 1) el('rect', { class: 'row-bg odd', x: t.x, y: rowY, width: t.w, height: ROW_H }, g);
+
+      const isPk = cname === 'id';
+      const isFk = fkSet.has(t.name + '.' + cname);
+      const dot = el('circle', {
+        class: isPk ? 'dot-pk' : (isFk ? 'dot-fk' : 'dot-plain'),
+        cx: t.x + 14, cy: rowY + ROW_H / 2, r: 3.2
+      }, g);
+
+      const nameEl = el('text', { class: 'colname', x: t.x + 24, y: rowY + 15 }, g);
+      nameEl.textContent = cname + (isPk ? ' (PK)' : isFk ? ' (FK)' : '');
+      const typeEl = el('text', { class: 'coltype', x: t.x + t.w - 10, y: rowY + 15 }, g);
+      typeEl.textContent = ctype;
+
+      const hit = el('rect', { x: t.x, y: rowY, width: t.w, height: ROW_H, fill: 'transparent' }, g);
+      hit.style.cursor = 'help';
+      const tipHtml = '<b>' + t.name + '.' + cname + '</b><br>' + ctype + (desc ? ('<br>' + desc) : '');
+      hit.addEventListener('mousemove', e => showTip(tipHtml, e));
+      hit.addEventListener('mouseleave', hideTip);
+    });
+  });
+
+  // ---- draw edges ----
+  function colIndex(table, col) { return T[table].cols.findIndex(c => c[0] === col); }
+  function pickSides(a, b) {
+    if (a.x + a.w < b.x) return ['right', 'left'];
+    if (b.x + b.w < a.x) return ['left', 'right'];
+    if (a.y + a.h < b.y) return ['bottom', 'top'];
+    if (b.y + b.h < a.y) return ['top', 'bottom'];
+    return a.x < b.x ? ['right', 'left'] : ['left', 'right'];
+  }
+  const sideUse = new Map();
+  function stagger(table, side) {
+    const key = table + '|' + side;
+    const n = sideUse.get(key) || 0;
+    sideUse.set(key, n + 1);
+    if (n === 0) return 0;
+    const mag = Math.ceil(n / 2) * 16;
+    return (n % 2 === 1) ? -mag : mag;
+  }
+  function anchor(box, rowIndex, side) {
+    const rowY = box.y + HEADER_H + rowIndex * ROW_H + ROW_H / 2;
+    if (side === 'left') return { x: box.x, y: rowY };
+    if (side === 'right') return { x: box.x + box.w, y: rowY };
+    const midX = box.x + box.w / 2 + stagger(box.name, side);
+    return { x: midX, y: side === 'top' ? box.y : box.y + box.h };
+  }
+  function curve(a, sa, b, sb) {
+    const ext = 70;
+    const ctrl = (p, s) => {
+      if (s === 'left') return { x: p.x - ext, y: p.y };
+      if (s === 'right') return { x: p.x + ext, y: p.y };
+      if (s === 'top') return { x: p.x, y: p.y - ext };
+      return { x: p.x, y: p.y + ext };
+    };
+    const c1 = ctrl(a, sa), c2 = ctrl(b, sb);
+    return `M ${a.x} ${a.y} C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`;
+  }
+
+  const edgeLayer = el('g', { id: 'edges' }, null);
+  canvas.insertBefore(edgeLayer, canvas.firstChild);
+  const edgeEls = [];
+
+  EDGES.forEach(([ft, fc, tt, tc]) => {
+    const A = T[ft], B = T[tt];
+    const [sa, sb] = pickSides(A, B);
+    const pa = anchor(A, colIndex(ft, fc), sa);
+    const pb = anchor(B, colIndex(tt, tc), sb);
+    const path = el('path', { class: 'edge', d: curve(pa, sa, pb, sb) }, edgeLayer);
+    const dot = el('circle', { class: 'edge-end', cx: pb.x, cy: pb.y, r: 2.6 }, edgeLayer);
+    edgeEls.push({ path, dot, from: ft, to: tt });
+  });
+
+  // ---- hover highlight ----
+  document.querySelectorAll('.table-node').forEach(node => {
+    const name = node.getAttribute('data-table');
+    node.addEventListener('mouseenter', () => {
+      const related = new Set([name]);
+      edgeEls.forEach(e => {
+        if (e.from === name || e.to === name) { related.add(e.from); related.add(e.to); e.path.classList.add('active'); }
+      });
+      document.querySelectorAll('.table-node').forEach(n => {
+        n.classList.toggle('dim', !related.has(n.getAttribute('data-table')));
+      });
+    });
+    node.addEventListener('mouseleave', () => {
+      edgeEls.forEach(e => e.path.classList.remove('active'));
+      document.querySelectorAll('.table-node').forEach(n => n.classList.remove('dim'));
+    });
+  });
+
+  // ---- legend ----
+  const legendItems = document.getElementById('legend-items');
+  const groupCounts = {};
+  Object.values(T).forEach(t => groupCounts[t.group] = (groupCounts[t.group] || 0) + 1);
+  const activeGroups = new Set(Object.keys(GROUPS));
+  Object.keys(GROUPS).forEach(gid => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<span class="sw" style="background:${GROUPS[gid].color}"></span>${GROUPS[gid].label}<span class="cnt">${groupCounts[gid] || 0}</span>`;
+    row.addEventListener('click', () => {
+      if (activeGroups.has(gid)) { activeGroups.delete(gid); row.classList.add('off'); }
+      else { activeGroups.add(gid); row.classList.remove('off'); }
+      document.querySelectorAll('.table-node').forEach(n => {
+        const tname = n.getAttribute('data-table');
+        n.style.display = activeGroups.has(T[tname].group) ? '' : 'none';
+      });
+      edgeEls.forEach(e => {
+        const show = activeGroups.has(T[e.from].group) && activeGroups.has(T[e.to].group);
+        e.path.style.display = show ? '' : 'none';
+        e.dot.style.display = show ? '' : 'none';
+      });
+    });
+    legendItems.appendChild(row);
+  });
+
+  // ---- pan & zoom ----
+  const svg = document.getElementById('erd');
+  const stage = document.getElementById('stage');
+  let scale = 1, tx = 0, ty = 0;
+  const MIN_S = 0.25, MAX_S = 3;
+
+  function apply() { canvas.setAttribute('transform', `translate(${tx} ${ty}) scale(${scale})`); document.getElementById('zpct').textContent = Math.round(scale * 100) + '%'; }
+
+  function fit() {
+    const xs = Object.values(T).map(t => t.x), xe = Object.values(T).map(t => t.x + t.w);
+    const ys = Object.values(T).map(t => t.y), ye = Object.values(T).map(t => t.y + t.h);
+    const minX = Math.min(...xs), maxX = Math.max(...xe);
+    const minY = Math.min(...ys), maxY = Math.max(...ye);
+    const cw = stage.clientWidth, ch = stage.clientHeight;
+    const pad = 60;
+    const s = Math.min((cw - pad * 2) / (maxX - minX), (ch - pad * 2) / (maxY - minY), MAX_S);
+    scale = Math.max(s, MIN_S);
+    tx = (cw - (maxX - minX) * scale) / 2 - minX * scale;
+    ty = (ch - (maxY - minY) * scale) / 2 - minY * scale;
+    apply();
+  }
+
+  function zoomAt(cx, cy, factor) {
+    const newScale = Math.min(MAX_S, Math.max(MIN_S, scale * factor));
+    const wx = (cx - tx) / scale, wy = (cy - ty) / scale;
+    scale = newScale;
+    tx = cx - wx * scale;
+    ty = cy - wy * scale;
+    apply();
+  }
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect();
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top, e.deltaY < 0 ? 1.12 : 0.89);
+  }, { passive: false });
+
+  let dragging = false, lastX = 0, lastY = 0;
+  stage.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; stage.classList.add('dragging'); });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    tx += e.clientX - lastX; ty += e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    apply();
+  });
+  window.addEventListener('pointerup', () => { dragging = false; stage.classList.remove('dragging'); });
+
+  document.getElementById('zin').addEventListener('click', () => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.2));
+  document.getElementById('zout').addEventListener('click', () => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.2));
+  document.getElementById('zfit').addEventListener('click', fit);
+
+  window.addEventListener('keydown', e => {
+    if (e.key === '+' || e.key === '=') zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.2);
+    if (e.key === '-' || e.key === '_') zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.2);
+    if (e.key === '0') fit();
+  });
+
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+
+</body>
+</html>

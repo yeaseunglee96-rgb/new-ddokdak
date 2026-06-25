@@ -1,0 +1,1695 @@
+diff --git a/frontend/.env b/frontend/.env
+deleted file mode 100644
+index 7d94bf1..0000000
+--- a/frontend/.env
++++ /dev/null
+@@ -1 +0,0 @@
+-VITE_YOUTUBE_API_KEY=AIzaSyCF7hwqLDDYMGUB38cPNY1jTnF5VV0NbkY
+diff --git a/frontend/.gitignore b/frontend/.gitignore
+index a547bf3..438657a 100644
+--- a/frontend/.gitignore
++++ b/frontend/.gitignore
+@@ -11,6 +11,7 @@ node_modules
+ dist
+ dist-ssr
+ *.local
++.env
+ 
+ # Editor directories and files
+ .vscode/*
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 744a93e..a4c3d6a 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -1,10 +1,10 @@
+ <template>
+   <div class="min-h-screen flex flex-col">
+     <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-[#AFA9EC]/30">
+-      <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+-        <router-link to="/" class="flex items-center gap-5 group flex-shrink-0">
++      <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
++        <router-link to="/" class="flex items-center gap-4 group flex-shrink-0">
+           <!-- 똑디 공식 SVG 로고 -->
+-          <svg width="48" height="48" viewBox="0 0 120 120" aria-hidden="true" class="group-hover:rotate-12 transition-transform duration-500">
++          <svg width="44" height="44" viewBox="0 0 120 120" aria-hidden="true" class="group-hover:rotate-12 transition-transform duration-500 flex-shrink-0">
+             <circle cx="60" cy="60" r="54" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1"/>
+             <line x1="60" y1="60" x2="60" y2="16"  stroke="#AFA9EC" stroke-width="2.5"/>
+             <line x1="60" y1="60" x2="99" y2="38"  stroke="#AFA9EC" stroke-width="2.5"/>
+@@ -22,40 +22,72 @@
+             <circle cx="35"  cy="100" r="7" fill="#7F77DD"/>
+             <circle cx="20"  cy="50"  r="7" fill="#378ADD"/>
+           </svg>
+-          <div class="flex flex-col">
++          <div class="hidden sm:flex flex-col">
+             <span class="text-2xl font-black text-[#534AB7] leading-none tracking-tight">똑디</span>
+-            <span class="text-[11px] font-bold text-[#7F77DD] uppercase tracking-[0.1em] mt-1.5">내 손 안의 금융 주치의</span>
++            <span class="text-[11px] font-bold text-[#7F77DD] uppercase tracking-[0.1em] mt-1.5 whitespace-nowrap">내 손 안의 금융 코치</span>
+           </div>
+         </router-link>
+-        
+-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 ml-8 flex-1 overflow-x-auto custom-scrollbar-hide px-2">
+-          <router-link v-for="link in navLinks" :key="link.to" :to="link.to" 
+-            class="text-[15px] font-semibold text-gray-500 hover:text-primary transition-colors whitespace-nowrap flex-shrink-0"
+-            active-class="text-primary font-black">
++
++        <!-- Desktop nav: 충분한 너비가 보장되는 xl(1280px) 이상에서만 한 줄로 표시 -->
++        <nav class="hidden xl:flex items-center gap-1 flex-1 justify-center">
++          <router-link v-for="link in navLinks" :key="link.to" :to="link.to"
++            class="text-[14px] font-bold text-gray-500 hover:text-primary hover:bg-primary-pale/20 transition-all duration-200 whitespace-nowrap px-3 py-2 rounded-full"
++            active-class="!text-primary !bg-primary-pale/30">
+             {{ link.text }}
+           </router-link>
+         </nav>
+ 
+-        <div class="flex items-center space-x-4 flex-shrink-0 ml-4">
++        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+           <template v-if="authStore.isAuthenticated && authStore.user">
+-            <router-link :to="{ name: 'profile', params: { username: authStore.user.username } }" class="flex items-center space-x-3 bg-gray-100 py-1.5 px-4 rounded-full hover:bg-gray-200 transition-colors">
+-              <div class="flex flex-col items-end">
++            <router-link :to="{ name: 'profile', params: { username: authStore.user.username } }" class="flex items-center gap-2 sm:gap-3 bg-gray-100 py-1.5 px-2.5 sm:px-4 rounded-full hover:bg-gray-200 transition-colors">
++              <div class="hidden sm:flex flex-col items-end">
+                 <span class="text-[11px] font-bold text-gray-500 leading-none">{{ authStore.user.level }}</span>
+                 <span class="text-sm font-bold text-gray-800">{{ authStore.user.points }}P</span>
+               </div>
+-              <div class="w-8 h-8 rounded-full overflow-hidden bg-white border border-gray-200">
++              <div class="w-8 h-8 rounded-full overflow-hidden bg-white border border-gray-200 flex-shrink-0">
+                 <img v-if="authStore.user.profile_image" :src="getMediaUrl(authStore.user.profile_image)" class="w-full h-full object-cover" />
+                 <div v-else class="w-full h-full flex items-center justify-center font-bold text-primary">{{ authStore.user.nickname?.charAt(0) || 'U' }}</div>
+               </div>
+             </router-link>
+-            <button @click="handleLogout" class="text-sm font-semibold text-gray-400 hover:text-red-500 transition-colors">로그아웃</button>
++            <button @click="handleLogout" class="hidden sm:inline text-sm font-semibold text-gray-400 hover:text-red-500 transition-colors">로그아웃</button>
+           </template>
+           <template v-else>
+-            <router-link to="/login" class="text-sm font-bold text-gray-600 px-4 py-2 hover:bg-gray-100 rounded-xl transition-colors">로그인</router-link>
+-            <router-link to="/signup" class="text-sm font-bold bg-primary text-white px-5 py-2.5 rounded-xl shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">시작하기</router-link>
++            <router-link to="/login" class="text-sm font-bold text-gray-600 px-3 sm:px-4 py-2 hover:bg-gray-100 rounded-xl transition-colors whitespace-nowrap">로그인</router-link>
++            <router-link to="/signup" class="text-sm font-bold bg-primary text-white px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all whitespace-nowrap">시작하기</router-link>
+           </template>
++
++          <!-- Hamburger: xl 미만에서만 노출, 네비게이션 메뉴 전담 -->
++          <button
++            @click="mobileOpen = !mobileOpen"
++            class="xl:hidden relative w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 active:scale-90 transition-all flex-shrink-0"
++            :aria-expanded="mobileOpen"
++            aria-label="메뉴 열기"
++          >
++            <div class="w-5 h-4 relative">
++              <span class="absolute left-0 w-5 h-[2px] bg-gray-700 rounded-full transition-all duration-300" :class="mobileOpen ? 'top-[7px] rotate-45' : 'top-0'"></span>
++              <span class="absolute left-0 top-[7px] w-5 h-[2px] bg-gray-700 rounded-full transition-all duration-300" :class="mobileOpen ? 'opacity-0' : 'opacity-100'"></span>
++              <span class="absolute left-0 w-5 h-[2px] bg-gray-700 rounded-full transition-all duration-300" :class="mobileOpen ? 'top-[7px] -rotate-45' : 'top-[14px]'"></span>
++            </div>
++          </button>
+         </div>
+       </div>
++
++      <!-- Mobile/Tablet 드로어: xl 미만 전 구간에서 햄버거로 토글, 모든 메뉴를 빠짐없이 노출 -->
++      <Transition name="drawer">
++        <nav v-if="mobileOpen" class="xl:hidden border-t border-[#AFA9EC]/20 bg-white/95 backdrop-blur-md">
++          <div class="max-w-6xl mx-auto px-6 py-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
++            <router-link
++              v-for="link in navLinks" :key="link.to" :to="link.to"
++              @click="mobileOpen = false"
++              class="flex items-center gap-2.5 text-[15px] font-bold text-gray-600 hover:text-primary hover:bg-primary-pale/15 transition-all px-3 py-3 rounded-2xl"
++              active-class="!text-primary !bg-primary-pale/25"
++            >
++              <span class="text-lg">{{ link.icon }}</span>
++              <span class="whitespace-nowrap">{{ link.text }}</span>
++            </router-link>
++          </div>
++        </nav>
++      </Transition>
+     </header>
+ 
+     <main class="flex-1 max-w-6xl mx-auto w-full px-6 py-10">
+@@ -69,21 +101,23 @@
+ </template>
+ 
+ <script setup lang="ts">
+-import { onMounted } from 'vue'
+-import { useRouter } from 'vue-router'
++import { onMounted, ref, watch } from 'vue'
++import { useRouter, useRoute } from 'vue-router'
+ import { useAuthStore } from '@/stores/auth'
+ 
+ const authStore = useAuthStore()
+ const router = useRouter()
++const route = useRoute()
++const mobileOpen = ref(false)
+ 
+ const navLinks = [
+-  { to: '/etf', text: '주식/ETF' },
+-  { to: '/finlife', text: '금융 약국' },
+-  { to: '/diagnosis', text: '건강 검진' },
+-  { to: '/quiz', text: '임상 테스트' },
+-  { to: '/buddy', text: '나의 주치의' },
+-  { to: '/graph', text: '뇌신경망 맵' },
+-  { to: '/recommend', text: '재활 치료' },
++  { to: '/etf', text: '주식/ETF', icon: '📈' },
++  { to: '/finlife', text: '예금/적금 상품 조회', icon: '🏦' },
++  { to: '/diagnosis', text: '자산보기', icon: '📊' },
++  { to: '/quiz', text: '퀴즈 풀기', icon: '🧠' },
++  { to: '/buddy', text: '버디 키우기', icon: '🐣' },
++  { to: '/graph', text: '금융신경망', icon: '🕸️' },
++  { to: '/recommend', text: '처방전', icon: '📋' },
+ ]
+ 
+ const handleLogout = async () => {
+@@ -97,6 +131,8 @@ const getMediaUrl = (url: string) => {
+   return url.startsWith('/') ? url : `/${url}`
+ }
+ 
++watch(() => route.fullPath, () => { mobileOpen.value = false })
++
+ onMounted(() => {
+   authStore.fetchUser()
+ })
+@@ -118,11 +154,14 @@ onMounted(() => {
+   transform: translateY(-10px);
+ }
+ 
+-.custom-scrollbar-hide::-webkit-scrollbar {
+-  display: none;
++.drawer-enter-active,
++.drawer-leave-active {
++  transition: opacity 0.22s ease, transform 0.22s ease;
++  transform-origin: top;
+ }
+-.custom-scrollbar-hide {
+-  -ms-overflow-style: none;
+-  scrollbar-width: none;
++.drawer-enter-from,
++.drawer-leave-to {
++  opacity: 0;
++  transform: scaleY(0.96) translateY(-6px);
+ }
+ </style>
+diff --git a/frontend/src/router/index.ts b/frontend/src/router/index.ts
+index ddb61db..6df386c 100644
+--- a/frontend/src/router/index.ts
++++ b/frontend/src/router/index.ts
+@@ -1,4 +1,5 @@
+ import { createRouter, createWebHistory } from 'vue-router'
++import HomeView from '@/views/HomeView.vue'
+ import AssetListView from '@/views/community/AssetListView.vue'
+ 
+ const router = createRouter({
+@@ -7,6 +8,11 @@ const router = createRouter({
+     {
+       path: '/',
+       name: 'home',
++      component: HomeView
++    },
++    {
++      path: '/community',
++      name: 'community',
+       component: AssetListView
+     },
+     {
+diff --git a/frontend/src/views/HomeView.vue b/frontend/src/views/HomeView.vue
+new file mode 100644
+index 0000000..6e72bfc
+--- /dev/null
++++ b/frontend/src/views/HomeView.vue
+@@ -0,0 +1,179 @@
++<template>
++  <div class="space-y-20 pb-10">
++    <!-- Hero -->
++    <section class="relative overflow-hidden rounded-[2rem] px-8 py-16 sm:px-14 sm:py-20">
++      <!-- Decorative gradient mesh background -->
++      <div class="absolute inset-0 -z-10 bg-gradient-to-br from-[#F3F1FE] via-white to-[#EAF4FC]"></div>
++      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#CECBF6]/50 blur-3xl -z-10"></div>
++      <div class="absolute -bottom-32 -left-16 w-72 h-72 rounded-full bg-[#85B7EB]/30 blur-3xl -z-10"></div>
++
++      <template v-if="authStore.isAuthenticated && authStore.user">
++        <p class="text-sm font-bold text-primary uppercase tracking-[0.15em] mb-4">WELCOME BACK</p>
++        <h1 class="text-4xl sm:text-[44px] font-black leading-tight text-gray-900 mb-5">
++          {{ authStore.user.nickname || authStore.user.username }}님,<br class="sm:hidden" />
++          오늘도 한 걸음 더 똑똑해져요 💡
++        </h1>
++        <p class="text-lg font-medium text-gray-500 max-w-xl mb-10">
++          퀴즈를 풀수록 금융신경망이 채워지고, 버디가 함께 성장해요. 지금 상태를 확인해보세요.
++        </p>
++
++        <div class="flex flex-wrap gap-3 mb-10">
++          <div class="toss-card !p-5 flex items-center gap-3 !shadow-none border-white bg-white/80">
++            <span class="text-2xl">🏅</span>
++            <div>
++              <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">레벨</p>
++              <p class="text-lg font-black text-gray-900">{{ authStore.user.level }}</p>
++            </div>
++          </div>
++          <div class="toss-card !p-5 flex items-center gap-3 !shadow-none border-white bg-white/80">
++            <span class="text-2xl">💰</span>
++            <div>
++              <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">포인트</p>
++              <p class="text-lg font-black text-gray-900">{{ authStore.user.points }}P</p>
++            </div>
++          </div>
++          <div class="toss-card !p-5 flex items-center gap-3 !shadow-none border-white bg-white/80">
++            <span class="text-2xl">🐣</span>
++            <div>
++              <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">버디</p>
++              <p class="text-lg font-black text-gray-900">{{ authStore.user.has_pet ? authStore.user.pet_name : '아직 없음' }}</p>
++            </div>
++          </div>
++        </div>
++
++        <div class="flex flex-wrap gap-3">
++          <router-link to="/quiz" class="toss-btn-primary inline-flex items-center gap-2 !w-auto">
++            <span>퀴즈 풀러가기</span><span>→</span>
++          </router-link>
++          <router-link to="/diagnosis" class="toss-btn-secondary inline-flex items-center gap-2 !w-auto">
++            <span>내 자산 보기</span>
++          </router-link>
++        </div>
++      </template>
++
++      <template v-else>
++        <p class="text-sm font-bold text-primary uppercase tracking-[0.15em] mb-4">FINANCIAL COACH, DDOKDI</p>
++        <h1 class="text-4xl sm:text-[48px] font-black leading-tight text-gray-900 mb-5 max-w-2xl">
++          금융, 혼자 공부하지 마세요.<br/>
++          <span class="text-primary">똑디</span>가 옆에서 같이 풀어드려요.
++        </h1>
++        <p class="text-lg font-medium text-gray-500 max-w-xl mb-10">
++          실시간 예금·적금 상품 비교부터 퀴즈로 만드는 나만의 금융 지식 지도, AI 맞춤 투자 가이드까지 —
++          금융 공부의 처음과 끝을 똑디 하나로.
++        </p>
++        <div class="flex flex-wrap gap-3">
++          <router-link to="/signup" class="toss-btn-primary inline-flex items-center gap-2 !w-auto">
++            <span>무료로 시작하기</span><span>→</span>
++          </router-link>
++          <router-link to="/login" class="toss-btn-secondary inline-flex items-center gap-2 !w-auto">
++            <span>로그인</span>
++          </router-link>
++        </div>
++      </template>
++    </section>
++
++    <!-- Trust / stat strip -->
++    <section class="reveal grid grid-cols-2 sm:grid-cols-4 gap-4">
++      <div v-for="stat in stats" :key="stat.label" class="toss-card text-center !p-6">
++        <p class="text-2xl sm:text-3xl font-black text-primary mb-1">{{ stat.value }}</p>
++        <p class="text-[13px] font-bold text-gray-500">{{ stat.label }}</p>
++      </div>
++    </section>
++
++    <!-- Feature grid -->
++    <section>
++      <div class="mb-8">
++        <h2 class="text-2xl font-black text-gray-900 mb-2">똑디가 할 수 있는 일</h2>
++        <p class="text-gray-500 font-medium">필요한 기능을 바로 선택해서 시작해보세요.</p>
++      </div>
++
++      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
++        <router-link
++          v-for="(feature, idx) in features"
++          :key="feature.to"
++          :to="feature.to"
++          class="reveal toss-card group flex flex-col justify-between"
++          :style="{ transitionDelay: `${idx * 60}ms` }"
++        >
++          <div>
++            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mb-5 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
++                 :class="feature.badgeClass">
++              {{ feature.icon }}
++            </div>
++            <h3 class="text-lg font-black text-gray-900 mb-2 group-hover:text-primary transition-colors">{{ feature.title }}</h3>
++            <p class="text-sm font-medium text-gray-500 leading-relaxed">{{ feature.description }}</p>
++          </div>
++          <div class="mt-6 pt-5 border-t border-gray-50 flex items-center justify-between">
++            <span class="text-sm font-bold text-gray-800">바로가기</span>
++            <span class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-full group-hover:bg-primary group-hover:text-white transition-all">→</span>
++          </div>
++        </router-link>
++      </div>
++    </section>
++
++    <!-- Bottom CTA (logged-out only) -->
++    <section v-if="!authStore.isAuthenticated" class="reveal toss-card !p-12 text-center bg-gradient-to-br from-[#F3F1FE] to-[#EAF4FC] border-none">
++      <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mb-3">지금 바로 시작해서<br class="sm:hidden" /> 나만의 금융 지식 지도를 만들어보세요</h2>
++      <p class="text-gray-500 font-medium mb-8">회원가입은 1분도 걸리지 않아요.</p>
++      <router-link to="/signup" class="toss-btn-primary inline-flex items-center gap-2 !w-auto mx-auto">
++        <span>무료로 시작하기</span><span>→</span>
++      </router-link>
++    </section>
++  </div>
++</template>
++
++<script setup lang="ts">
++import { onMounted, onBeforeUnmount } from 'vue'
++import { useAuthStore } from '@/stores/auth'
++
++const authStore = useAuthStore()
++
++const stats = [
++  { value: '600+', label: '고정 퀴즈 문항' },
++  { value: 'Live', label: '예금·적금 상품 데이터' },
++  { value: 'AI', label: '맞춤형 투자 가이드' },
++  { value: '1:1', label: '약점 기반 지식 그래프' },
++]
++
++const features = [
++  { to: '/etf', icon: '📈', title: '주식/ETF', description: '관심 있는 종목과 ETF 시세를 한눈에 조회하세요.', badgeClass: 'bg-[#EAF4FC] text-[#378ADD]' },
++  { to: '/finlife', icon: '🏦', title: '예금/적금 상품 조회', description: '금융감독원 공시 데이터로 실시간 예금·적금 상품을 비교하세요.', badgeClass: 'bg-[#F3F1FE] text-[#7F77DD]' },
++  { to: '/diagnosis', icon: '📊', title: '자산보기', description: '내 포트폴리오를 등록하고 AI 분석 결과를 확인하세요.', badgeClass: 'bg-[#EAF4FC] text-[#378ADD]' },
++  { to: '/quiz', icon: '🧠', title: '퀴즈 풀기', description: '600개 고정 문항으로 금융 지식을 테스트하고 포인트를 모으세요.', badgeClass: 'bg-[#F3F1FE] text-[#7F77DD]' },
++  { to: '/buddy', icon: '🐣', title: '버디 키우기', description: '학습할수록 함께 성장하는 나만의 금융 메이트를 키워보세요.', badgeClass: 'bg-[#FFF3E0] text-[#E2872C]' },
++  { to: '/graph', icon: '🕸️', title: '금융신경망', description: '퀴즈 풀이 이력을 바탕으로 나의 금융 지식 지도를 시각화해요.', badgeClass: 'bg-[#EAF4FC] text-[#378ADD]' },
++  { to: '/recommend', icon: '📋', title: '처방전', description: '내 상황과 약점을 분석해 만든 AI 맞춤 투자 가이드를 받아보세요.', badgeClass: 'bg-[#F3F1FE] text-[#7F77DD]' },
++  { to: '/community', icon: '💬', title: '커뮤니티', description: '종목별 게시판에서 다른 투자자들과 의견을 나눠보세요.', badgeClass: 'bg-[#EAF4FC] text-[#378ADD]' },
++]
++
++let observer: IntersectionObserver | null = null
++
++onMounted(() => {
++  observer = new IntersectionObserver((entries) => {
++    entries.forEach((entry) => {
++      if (entry.isIntersecting) {
++        entry.target.classList.add('revealed')
++        observer?.unobserve(entry.target)
++      }
++    })
++  }, { threshold: 0.1 })
++
++  document.querySelectorAll('.reveal').forEach((el) => observer?.observe(el))
++})
++
++onBeforeUnmount(() => {
++  observer?.disconnect()
++})
++</script>
++
++<style scoped>
++.reveal {
++  opacity: 0;
++  transform: translateY(16px);
++  transition: opacity 0.5s ease, transform 0.5s ease;
++}
++.reveal.revealed {
++  opacity: 1;
++  transform: translateY(0);
++}
++</style>
+diff --git a/frontend/src/views/finlife/FinancialProductView.vue b/frontend/src/views/finlife/FinancialProductView.vue
+index a91165c..26749e4 100644
+--- a/frontend/src/views/finlife/FinancialProductView.vue
++++ b/frontend/src/views/finlife/FinancialProductView.vue
+@@ -2,11 +2,11 @@
+   <div class="space-y-10 py-6 animate-fade-in max-w-7xl mx-auto px-4">
+     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+       <div class="space-y-2">
+-        <h1 class="text-4xl font-black text-gray-900 tracking-tight">똑디 금융 약국</h1>
+-        <p class="text-lg font-medium text-gray-500">전국 은행의 모든 예금 및 적금 상품을 조제하여 최고의 금리 처방을 찾아보세요.</p>
++        <h1 class="text-4xl font-black text-gray-900 tracking-tight">예금/적금 상품 조회</h1>
++        <p class="text-lg font-medium text-gray-500">전국 은행의 모든 예금 및 적금 상품을 비교해서 최고의 금리를 찾아보세요.</p>
+       </div>
+       <button @click="updateData" class="bg-primary text-white font-black px-6 py-3 rounded-2xl shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+-        최신 약품(데이터) 입고하기
++        최신 상품 데이터 불러오기
+       </button>
+     </div>
+ 
+@@ -64,11 +64,11 @@
+ 
+           <div class="space-y-3 bg-gray-50 p-6 rounded-2xl border border-gray-100 flex-1">
+             <div class="flex justify-between text-sm">
+-              <span class="text-gray-400 font-bold min-w-[60px]">투약(가입) 방법</span>
++              <span class="text-gray-400 font-bold min-w-[60px]">가입 방법</span>
+               <span class="text-gray-700 font-black text-right truncate pl-2">{{ product.join_way }}</span>
+             </div>
+             <div class="flex justify-between text-sm">
+-              <span class="text-gray-400 font-bold min-w-[60px]">특효(우대) 조건</span>
++              <span class="text-gray-400 font-bold min-w-[60px]">우대 조건</span>
+               <span class="text-gray-700 font-black text-right line-clamp-1 pl-2">{{ product.spcl_cnd }}</span>
+             </div>
+           </div>
+@@ -80,13 +80,13 @@
+               {{ trm }}개월
+             </span>
+           </div>
+-          <button @click="openDetailModal(product)" class="text-sm font-black text-gray-900 group-hover:text-primary transition-all whitespace-nowrap">처방 성분 보기 →</button>
++          <button @click="openDetailModal(product)" class="text-sm font-black text-gray-900 group-hover:text-primary transition-all whitespace-nowrap">상세 조건 보기 →</button>
+           </div>
+           </div>
+           </div>
+ 
+           <div v-if="!loading && displayProducts.length === 0" class="toss-card py-40 text-center">
+-          <p class="text-gray-400 font-black text-xl">등록된 처방 약품(금융 상품)이 없습니다.<br/>[최신 약품 입고하기] 버튼을 눌러주세요.</p>
++          <p class="text-gray-400 font-black text-xl">등록된 금융 상품이 없습니다.<br/>[최신 상품 데이터 불러오기] 버튼을 눌러주세요.</p>
+           </div>
+ 
+           <!-- Product Detail Modal -->
+@@ -96,7 +96,7 @@
+           <!-- Modal Header -->
+           <div class="p-8 border-b border-gray-100 flex justify-between items-start bg-white sticky top-0">
+           <div class="space-y-2">
+-            <span class="text-sm font-black text-primary uppercase tracking-widest bg-primary-light px-3 py-1 rounded-full">{{ selectedProduct.kor_co_nm }} 제약</span>
++            <span class="text-sm font-black text-primary uppercase tracking-widest bg-primary-light px-3 py-1 rounded-full">{{ selectedProduct.kor_co_nm }}</span>
+             <h2 class="text-3xl font-black text-gray-900 leading-tight">{{ selectedProduct.fin_prdt_nm }}</h2>
+           </div>
+           <button @click="closeDetailModal" class="text-gray-400 hover:text-gray-900 text-2xl font-black transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100">✕</button>
+@@ -108,26 +108,26 @@
+           <!-- Key Info Grid -->
+           <div class="grid grid-cols-2 gap-4">
+             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center">
+-              <span class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">최고 우대 효능(금리)</span>
++              <span class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">최고 우대 금리</span>
+               <span class="text-3xl font-black text-primary tracking-tighter">{{ getMaxRate(selectedProduct) }}%</span>
+             </div>
+             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center items-center text-center">
+-              <span class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">처방 대상</span>
++              <span class="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">가입 대상</span>
+               <span class="text-lg font-black text-gray-900">{{ selectedProduct.join_member }}</span>
+             </div>
+           </div>
+ 
+           <!-- Options Table -->
+           <div class="space-y-4">
+-            <h4 class="text-lg font-black text-gray-900 flex items-center gap-2"><span>📊</span> 투약 기간별 효능 안내</h4>
++            <h4 class="text-lg font-black text-gray-900 flex items-center gap-2"><span>📊</span> 기간별 금리 안내</h4>
+             <div class="bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm">
+               <table class="w-full text-left">
+                 <thead class="bg-gray-50 border-b border-gray-100">
+                   <tr>
+-                    <th class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">투약 기간</th>
+-                    <th v-if="activeTab === 'saving'" class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">복용 유형</th>
+-                    <th class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">기본 효능</th>
+-                    <th class="py-4 px-6 text-xs font-black text-primary uppercase tracking-widest">최고 우대 효능</th>
++                    <th class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">기간</th>
++                    <th v-if="activeTab === 'saving'" class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">적립 유형</th>
++                    <th class="py-4 px-6 text-xs font-black text-gray-500 uppercase tracking-widest">기본 금리</th>
++                    <th class="py-4 px-6 text-xs font-black text-primary uppercase tracking-widest">최고 우대 금리</th>
+                   </tr>
+                 </thead>
+                 <tbody class="divide-y divide-gray-50">
+@@ -145,14 +145,14 @@
+           <!-- Detailed Info Sections -->
+           <div class="space-y-6">
+             <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
+-              <h4 class="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span>✨</span> 특효(우대) 조건</h4>
++              <h4 class="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span>✨</span> 우대 조건</h4>
+               <div class="bg-gray-50 p-4 rounded-xl">
+                 <p class="text-[15px] font-bold text-gray-700 leading-relaxed whitespace-pre-wrap break-words">{{ selectedProduct.spcl_cnd || '별도 우대 조건 없음' }}</p>
+               </div>
+             </div>
+ 
+             <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-4">
+-              <h4 class="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span>💊</span> 투약(가입) 방법</h4>
++              <h4 class="text-sm font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span>📝</span> 가입 방법</h4>
+               <div class="flex flex-wrap gap-2">
+                 <span v-for="way in selectedProduct.join_way.split(',')" :key="way" class="bg-gray-100 text-gray-600 font-bold px-3 py-1.5 rounded-lg text-sm">
+                   {{ way.trim() }}
+@@ -161,7 +161,7 @@
+             </div>
+ 
+             <div class="bg-gray-100/50 p-6 rounded-3xl border border-gray-100 space-y-4">
+-              <h4 class="text-sm font-black text-gray-500 uppercase tracking-widest flex items-center gap-2"><span>⚠️</span> 투약 시 유의 사항</h4>
++              <h4 class="text-sm font-black text-gray-500 uppercase tracking-widest flex items-center gap-2"><span>⚠️</span> 가입 시 유의 사항</h4>
+               <p class="text-sm font-bold text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{{ selectedProduct.etc_note || '별도 유의 사항 없음' }}</p>
+             </div>
+           </div>
+@@ -169,9 +169,9 @@
+           <!-- Action Button -->
+           <div class="pt-6 border-t border-gray-200">
+              <button @click="goToBank" class="toss-btn-primary w-full !py-5 text-lg shadow-xl shadow-primary/30 flex justify-center items-center gap-2">
+-               <span>🏥</span> {{ selectedProduct.kor_co_nm }} 제약(은행) 홈페이지에서 처방받기
++               <span>🏦</span> {{ selectedProduct.kor_co_nm }} 홈페이지에서 가입하기
+              </button>
+-             <p class="text-center text-xs font-bold text-gray-400 mt-4">* 실제 처방(가입)은 해당 금융회사의 영업점이나 웹사이트에서 진행해야 합니다.</p>
++             <p class="text-center text-xs font-bold text-gray-400 mt-4">* 실제 가입은 해당 금융회사의 영업점이나 웹사이트에서 진행해야 합니다.</p>
+           </div>
+ 
+         </div>
+diff --git a/frontend/src/views/graph/KnowledgeGraphView.vue b/frontend/src/views/graph/KnowledgeGraphView.vue
+index 0ce7872..c93483e 100644
+--- a/frontend/src/views/graph/KnowledgeGraphView.vue
++++ b/frontend/src/views/graph/KnowledgeGraphView.vue
+@@ -2,11 +2,11 @@
+   <div class="max-w-7xl mx-auto space-y-8 py-6 animate-fade-in">
+     <div class="flex flex-col md:flex-row justify-between items-end gap-4 px-2">
+       <div class="space-y-2">
+-        <h1 class="text-4xl font-black text-gray-900 tracking-tight">똑디 뇌신경망 맵</h1>
+-        <p class="text-lg font-bold text-gray-500">당신의 금융 지식 시냅스가 어떻게 연결되어 있는지 진단합니다.</p>
++        <h1 class="text-4xl font-black text-gray-900 tracking-tight">금융신경망</h1>
++        <p class="text-lg font-bold text-gray-500">당신의 금융 지식이 어떻게 연결되어 있는지 보여줍니다.</p>
+       </div>
+       <button @click="startSimulation" class="px-5 py-2.5 bg-white border-2 border-gray-100 rounded-xl text-sm font-black text-gray-600 hover:bg-gray-50 hover:border-gray-200 transition-all shadow-sm flex items-center gap-2">
+-        <span>🧠</span> 뇌파 재정렬
++        <span>🔄</span> 그래프 다시 정렬
+       </button>
+     </div>
+ 
+@@ -15,14 +15,14 @@
+       <div class="absolute inset-0 bg-gradient-to-r from-indigo-50/50 to-white/20 pointer-events-none"></div>
+       <div class="space-y-5 z-10 w-full md:w-2/3">
+         <div class="flex items-center gap-3">
+-          <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-[11px] font-black uppercase tracking-widest">Cognitive Health</span>
++          <span class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-[11px] font-black uppercase tracking-widest">지식 이해도</span>
+         </div>
+         <div class="flex items-baseline gap-1">
+           <span class="text-6xl font-black tracking-tighter text-indigo-600">{{ (knowledgeScore * 100).toFixed(0) }}</span>
+           <span class="text-3xl text-indigo-300 font-black">%</span>
+         </div>
+         <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-100 backdrop-blur-sm">
+-          <h4 class="text-[15px] font-black text-gray-900 mb-1 flex items-center gap-2"><span>🩺</span> 주치의 똑디의 소견</h4>
++          <h4 class="text-[15px] font-black text-gray-900 mb-1 flex items-center gap-2"><span>💬</span> 똑디의 코멘트</h4>
+           <p class="text-gray-600 font-bold leading-relaxed text-sm">
+             {{ insightBody }}
+           </p>
+@@ -30,7 +30,7 @@
+       </div>
+       <div class="relative z-10 hidden md:flex items-center justify-center">
+         <div class="w-48 h-48 rounded-full border-[8px] border-indigo-50 flex items-center justify-center text-7xl shadow-xl bg-white animate-float">
+-          🧬
++          📊
+         </div>
+       </div>
+     </div>
+@@ -44,7 +44,7 @@
+         
+         <div v-if="loading" class="absolute inset-0 z-20 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-4">
+            <div class="animate-spin text-5xl text-indigo-500 font-black">🌀</div>
+-           <p class="text-indigo-600 font-black tracking-widest text-sm animate-pulse">시냅스 스캔 중...</p>
++           <p class="text-indigo-600 font-black tracking-widest text-sm animate-pulse">그래프 정렬 중...</p>
+         </div>
+         
+         <v-network-graph
+@@ -59,12 +59,12 @@
+ 
+         <!-- Legend Overlay -->
+         <div class="absolute bottom-6 left-6 p-5 bg-white/95 backdrop-blur-md shadow-xl rounded-2xl border border-gray-100 flex flex-col gap-4 z-20 pointer-events-none">
+-          <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">세포 활성도 (이해도)</p>
++          <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">이해도</p>
+           <div class="flex flex-col gap-3">
+-            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[5px] border-[#4F46E5] bg-white shadow-sm shadow-indigo-200"></div><span class="text-xs font-bold text-gray-700">면역 완벽 (80%↑)</span></div>
+-            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[5px] border-[#38BDF8] bg-white shadow-sm shadow-sky-100"></div><span class="text-xs font-bold text-gray-700">치료 중 (40%↑)</span></div>
++            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[5px] border-[#4F46E5] bg-white shadow-sm shadow-indigo-200"></div><span class="text-xs font-bold text-gray-700">완전 이해 (80%↑)</span></div>
++            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[5px] border-[#38BDF8] bg-white shadow-sm shadow-sky-100"></div><span class="text-xs font-bold text-gray-700">학습 중 (40%↑)</span></div>
+             <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[5px] border-[#CBD5E1] bg-white"></div><span class="text-xs font-bold text-gray-700">기초 단계</span></div>
+-            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[3px] border-dashed border-gray-300 bg-gray-50"></div><span class="text-xs font-bold text-gray-400">바이러스 노출 (학습 필요)</span></div>
++            <div class="flex items-center gap-3"><div class="w-5 h-5 rounded-full border-[3px] border-dashed border-gray-300 bg-gray-50"></div><span class="text-xs font-bold text-gray-400">학습 필요</span></div>
+           </div>
+         </div>
+       </div>
+@@ -75,30 +75,30 @@
+           <div class="space-y-4">
+             <div class="flex justify-between items-start">
+               <span class="text-[10px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-xl uppercase tracking-widest">{{ selectedNode.category }}</span>
+-              <span v-if="!selectedNode.is_unlocked" class="text-[10px] font-black bg-red-50 text-red-500 px-3 py-1.5 rounded-xl border border-red-100">치료 요망</span>
++              <span v-if="!selectedNode.is_unlocked" class="text-[10px] font-black bg-red-50 text-red-500 px-3 py-1.5 rounded-xl border border-red-100">학습 필요</span>
+             </div>
+             <h2 class="text-3xl font-black text-gray-900 leading-tight" :class="{'text-gray-400': !selectedNode.is_unlocked}">{{ selectedNode.name }}</h2>
+           </div>
+ 
+           <div class="space-y-6 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+             <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+-              <p class="text-[14px] font-bold text-gray-600 leading-relaxed">{{ selectedNode.description || '이 증상에 대한 정밀 진단 결과를 준비 중입니다.' }}</p>
++              <p class="text-[14px] font-bold text-gray-600 leading-relaxed">{{ selectedNode.description || '이 개념에 대한 설명을 준비 중입니다.' }}</p>
+             </div>
+ 
+             <div v-if="selectedNode.is_unlocked" class="grid grid-cols-2 gap-3">
+               <div class="bg-indigo-50/50 p-5 rounded-2xl border border-indigo-100 flex flex-col items-center justify-center">
+-                <p class="text-[10px] font-black text-indigo-400 uppercase mb-1 tracking-widest">나의 면역력</p>
++                <p class="text-[10px] font-black text-indigo-400 uppercase mb-1 tracking-widest">나의 이해도</p>
+                 <p class="text-3xl font-black text-indigo-600">{{ (selectedNode.mastery * 100).toFixed(0) }}<span class="text-sm ml-0.5">%</span></p>
+               </div>
+               <div class="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col items-center justify-center">
+-                <p class="text-[10px] font-black text-gray-400 uppercase mb-1 tracking-widest">임상 횟수</p>
++                <p class="text-[10px] font-black text-gray-400 uppercase mb-1 tracking-widest">퀴즈 풀이 횟수</p>
+                 <p class="text-3xl font-black text-gray-700">{{ selectedNode.attempts }}<span class="text-sm ml-0.5">회</span></p>
+               </div>
+             </div>
+ 
+             <div class="space-y-3">
+               <h4 class="text-sm font-black text-gray-900 flex items-center gap-2">
+-                <span>💊</span> 주치의 처방전
++                <span>💡</span> 보완 가이드
+               </h4>
+               <div class="bg-white border-2 p-5 rounded-2xl" :class="getCoachingColor(selectedNode)">
+                 <p class="text-[13px] font-bold text-gray-700 leading-relaxed">"{{ getCoachingMessage }}"</p>
+@@ -108,17 +108,17 @@
+ 
+           <div class="pt-4 border-t border-gray-100 flex flex-col gap-3 bg-white">
+             <button @click="$router.push('/quiz')" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black shadow-lg shadow-indigo-200 transition-all active:scale-95" :class="{'opacity-70 grayscale': selectedNode.mastery >= 0.8}">
+-              {{ selectedNode.is_unlocked ? '임상 테스트 다시 받기' : '이 증상 치료 시작하기' }}
++              {{ selectedNode.is_unlocked ? '퀴즈 다시 풀기' : '이 개념 학습 시작하기' }}
+             </button>
+             <button @click="selectedNodeId = null" class="w-full py-3 text-sm font-bold text-gray-400 hover:bg-gray-50 rounded-xl transition-colors">차트 닫기</button>
+           </div>
+         </div>
+ 
+         <div v-else class="h-full flex flex-col items-center justify-center text-center space-y-6 px-8">
+-          <div class="text-6xl text-gray-200 animate-bounce">💉</div>
++          <div class="text-6xl text-gray-200 animate-bounce">📈</div>
+           <div class="space-y-2">
+-            <p class="text-lg font-black text-gray-600">세포를 클릭하여 진단하세요</p>
+-            <p class="text-sm font-bold text-gray-400 leading-relaxed">지도 위의 세포(노드)를 클릭하면<br/>해당 영역의 정밀 건강 차트를 볼 수 있습니다.</p>
++            <p class="text-lg font-black text-gray-600">노드를 클릭하여 확인하세요</p>
++            <p class="text-sm font-bold text-gray-400 leading-relaxed">지도 위의 노드를 클릭하면<br/>해당 영역의 상세 정보를 볼 수 있습니다.</p>
+           </div>
+         </div>
+       </div>
+diff --git a/frontend/src/views/recommend/PortfolioDiagnosisView.vue b/frontend/src/views/recommend/PortfolioDiagnosisView.vue
+index 4ab3e9f..b0a396f 100644
+--- a/frontend/src/views/recommend/PortfolioDiagnosisView.vue
++++ b/frontend/src/views/recommend/PortfolioDiagnosisView.vue
+@@ -1,8 +1,8 @@
+ <template>
+   <div class="max-w-7xl mx-auto space-y-8 py-6 animate-fade-in">
+     <div class="space-y-2 px-2">
+-      <h1 class="text-4xl font-black text-gray-900 tracking-tight">똑디 자산 건강검진</h1>
+-      <p class="text-lg font-medium text-gray-500">현재 자산 구성을 입력하고 AI 처방 및 거물 투자자와의 비교를 확인해보세요.</p>
++      <h1 class="text-4xl font-black text-gray-900 tracking-tight">자산보기</h1>
++      <p class="text-lg font-medium text-gray-500">현재 자산 구성을 입력하고 AI 분석 및 거물 투자자와의 비교를 확인해보세요.</p>
+     </div>
+ 
+     <!-- Tabs -->
+@@ -96,12 +96,12 @@
+ 
+         <!-- AI Prescription Card -->
+         <div class="toss-card !p-10 space-y-8 border-t-8 border-primary shadow-2xl relative overflow-hidden">
+-          <div class="absolute top-0 right-0 p-6 opacity-10 text-8xl grayscale">🩺</div>
++          <div class="absolute top-0 right-0 p-6 opacity-10 text-8xl grayscale">📊</div>
+           <div class="flex items-center space-x-4 relative">
+             <div class="w-14 h-14 bg-primary-light rounded-2xl flex items-center justify-center text-3xl">🤖</div>
+             <div>
+               <h3 class="text-2xl font-black text-gray-900">AI 정밀 리밸런싱 리포트</h3>
+-              <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Diagnosis by Ddokdi AI</p>
++              <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">똑디 AI 분석</p>
+             </div>
+           </div>
+           
+@@ -130,7 +130,7 @@
+       <div v-else class="toss-card flex items-center justify-center py-40 border-dashed border-2 bg-transparent">
+         <div class="text-center space-y-4">
+           <div class="text-6xl opacity-20">📈</div>
+-          <p class="text-gray-400 font-black text-lg leading-relaxed">자산 내역을 입력하시면<br/>AI 전문가의 처방전이 생성됩니다.</p>
++          <p class="text-gray-400 font-black text-lg leading-relaxed">자산 내역을 입력하시면<br/>AI 분석 결과가 생성됩니다.</p>
+         </div>
+       </div>
+     </div>
+diff --git a/frontend/src/views/recommend/RecommendationView.vue b/frontend/src/views/recommend/RecommendationView.vue
+index 2a02818..363534e 100644
+--- a/frontend/src/views/recommend/RecommendationView.vue
++++ b/frontend/src/views/recommend/RecommendationView.vue
+@@ -1,25 +1,75 @@
+ <template>
+   <div class="max-w-4xl mx-auto space-y-10 py-6 animate-fade-in">
+-    <div class="space-y-2">
+-      <h1 class="text-4xl font-black text-gray-900 tracking-tight">똑디의 맞춤형 투자 처방전</h1>
+-      <p class="text-lg font-medium text-gray-500">지식 그래프와 당신의 성향을 분석한 결과입니다.</p>
++    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
++      <div class="space-y-2">
++        <h1 class="text-4xl font-black text-gray-900 tracking-tight">처방전</h1>
++        <p class="text-lg font-medium text-gray-500">지식 그래프와 당신의 성향을 분석한 결과입니다.</p>
++      </div>
++      <button
++        v-if="result"
++        @click="fetchRecommendations(true)"
++        :disabled="loading"
++        class="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-gray-100 rounded-xl text-sm font-black text-gray-600 hover:bg-gray-50 hover:border-gray-200 transition-all shadow-sm disabled:opacity-50"
++      >
++        <span :class="{ 'animate-spin': loading }">🔄</span> 다시 분석하기
++      </button>
+     </div>
+ 
+-    <div v-if="loading" class="py-40 text-center space-y-4">
+-      <div class="animate-spin text-5xl inline-block text-primary">🌀</div>
+-      <p class="text-xl font-black text-gray-300 italic">당신을 위한 최적의 전략을 분석 중입니다...</p>
++    <!-- Loading skeleton -->
++    <div v-if="loading && !result" class="space-y-8">
++      <div class="toss-card !p-12 space-y-4 animate-pulse">
++        <div class="h-4 w-24 bg-white/30 rounded-full"></div>
++        <div class="h-6 w-2/3 bg-white/30 rounded-full"></div>
++        <div class="h-6 w-1/2 bg-white/20 rounded-full"></div>
++      </div>
++      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
++        <div class="toss-card h-48 animate-pulse bg-gray-100 border-none"></div>
++        <div class="toss-card h-48 animate-pulse bg-gray-100 border-none"></div>
++      </div>
+     </div>
+ 
+     <div v-else-if="result" class="space-y-8">
+       <!-- Summary Card -->
+-      <div class="toss-card border-none bg-gradient-to-br from-primary to-primary-dark text-white p-12">
+-        <div class="flex items-center space-x-4 mb-6">
+-          <span class="bg-white/20 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">Diagnosis Status: {{ result.status }}</span>
++      <div class="toss-card border-none bg-gradient-to-br from-primary to-primary-dark text-white !p-10 sm:!p-12 relative overflow-hidden">
++        <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
++        <div class="relative flex flex-col md:flex-row gap-10 items-center">
++          <!-- Knowledge score radial gauge -->
++          <div class="relative w-36 h-36 flex-shrink-0">
++            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
++              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="12" />
++              <circle
++                cx="60" cy="60" r="52" fill="none" stroke="white" stroke-width="12" stroke-linecap="round"
++                :stroke-dasharray="circumference"
++                :stroke-dashoffset="circumference * (1 - knowledgeScorePct / 100)"
++                class="transition-all duration-700 ease-out"
++              />
++            </svg>
++            <div class="absolute inset-0 flex flex-col items-center justify-center">
++              <span class="text-3xl font-black">{{ knowledgeScorePct }}</span>
++              <span class="text-[11px] font-bold uppercase tracking-widest opacity-80">지식 점수</span>
++            </div>
++          </div>
++
++          <div class="flex-1 space-y-4 text-center md:text-left">
++            <span
++              class="inline-block px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest"
++              :class="result.status === '충분' ? 'bg-emerald-400/30 text-white' : 'bg-amber-400/30 text-white'"
++            >
++              분석 상태: {{ result.status }}
++            </span>
++            <h2 class="text-2xl sm:text-3xl font-black leading-tight">
++              "{{ result.summary }}"
++            </h2>
++          </div>
+         </div>
+-        <h2 class="text-3xl font-black leading-tight mb-6">
+-          "{{ result.summary }}"
+-        </h2>
+-        <div class="w-20 h-1 bg-white/30 rounded-full"></div>
++      </div>
++
++      <!-- Profile context (이 분석에 사용된 정보) -->
++      <div class="flex flex-wrap items-center gap-2 px-2">
++        <span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-1">이 분석에 사용된 정보</span>
++        <span class="bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1.5 rounded-full">나이 {{ authStore.user?.age || '미입력' }}{{ authStore.user?.age ? '세' : '' }}</span>
++        <span class="bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1.5 rounded-full">투자 경험 {{ authStore.user?.investment_experience || '초보' }}</span>
++        <span class="bg-gray-100 text-gray-600 text-xs font-bold px-3 py-1.5 rounded-full">관심 분야 {{ authStore.user?.interest_stocks || '일반 금융' }}</span>
+       </div>
+ 
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+@@ -41,10 +91,15 @@
+             <h3 class="text-2xl font-black text-gray-900">추천 상품/자산</h3>
+           </div>
+           <div class="flex flex-wrap gap-3">
+-            <span v-for="asset in result.recommended_assets" :key="asset" 
+-              class="bg-secondary-light text-[#0C447C] px-5 py-3 rounded-2xl font-black shadow-sm">
+-              {{ asset }}
+-            </span>
++            <component
++              :is="assetLink(asset) ? 'router-link' : 'span'"
++              v-for="asset in result.recommended_assets" :key="asset"
++              :to="assetLink(asset) || undefined"
++              class="bg-secondary-light text-[#0C447C] px-5 py-3 rounded-2xl font-black shadow-sm transition-all"
++              :class="assetLink(asset) ? 'hover:scale-105 hover:shadow-md cursor-pointer' : ''"
++            >
++              {{ asset }}<span v-if="assetLink(asset)" class="ml-1">→</span>
++            </component>
+           </div>
+         </div>
+       </div>
+@@ -58,7 +113,7 @@
+             {{ result.learning_tip }}
+           </p>
+         </div>
+-        <button @click="$router.push('/quiz')" class="toss-btn-primary !py-3">학습하러 가기</button>
++        <button @click="$router.push('/quiz')" class="toss-btn-primary !py-3 flex-shrink-0">학습하러 가기</button>
+       </div>
+ 
+       <!-- Video Recommendation Section (F1201 통합) -->
+@@ -70,15 +125,20 @@
+             <router-link to="/channels" class="text-sm font-bold text-gray-400 hover:text-primary">관심 채널</router-link>
+           </div>
+         </div>
+-        
+-        <div v-if="videoLoading" class="py-20 text-center">
+-          <div class="animate-spin text-3xl inline-block text-primary/30">🌀</div>
+-          <p class="text-sm font-bold text-gray-300 mt-2">관련 학습 영상을 찾는 중...</p>
++
++        <div v-if="videoLoading" class="grid grid-cols-1 md:grid-cols-2 gap-6">
++          <div v-for="i in 2" :key="i" class="toss-card !p-0 overflow-hidden animate-pulse">
++            <div class="aspect-video bg-gray-100"></div>
++            <div class="p-6 space-y-2">
++              <div class="h-4 w-3/4 bg-gray-100 rounded-full"></div>
++              <div class="h-3 w-1/3 bg-gray-100 rounded-full"></div>
++            </div>
++          </div>
+         </div>
+ 
+         <div v-else-if="recommendedVideos.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+-          <div 
+-            v-for="video in recommendedVideos" 
++          <div
++            v-for="video in recommendedVideos"
+             :key="video.id.videoId"
+             @click="$router.push({ name: 'video-detail', params: { id: video.id.videoId } })"
+             class="toss-card group cursor-pointer hover:scale-[1.02] transition-transform overflow-hidden !p-0"
+@@ -95,40 +155,60 @@
+             </div>
+           </div>
+         </div>
+-        
++
+         <div v-else class="toss-card py-20 text-center bg-gray-50 border-dashed border-2">
+           <p class="text-gray-400 font-bold italic">더 많은 지식을 쌓으면 맞춤 영상을 추천해 드릴 수 있어요!</p>
+         </div>
+       </div>
+     </div>
+ 
+-    <div v-else class="toss-card py-40 text-center">
+-      <p class="text-gray-400 font-black">추천 결과를 불러올 수 없습니다. 지식 리포트를 먼저 생성해 보세요.</p>
++    <div v-else class="toss-card py-24 text-center space-y-6">
++      <p class="text-5xl">🧐</p>
++      <p class="text-gray-400 font-black">추천 결과를 불러올 수 없습니다.<br/>잠시 후 다시 시도해 주세요.</p>
++      <button @click="fetchRecommendations()" class="toss-btn-primary !w-auto mx-auto">다시 시도하기</button>
+     </div>
+   </div>
+ </template>
+ 
+ <script setup lang="ts">
+-import { ref, onMounted } from 'vue'
++import { ref, computed, onMounted } from 'vue'
+ import api from '@/api'
+ import { searchVideos } from '@/api/youtube'
++import { useAuthStore } from '@/stores/auth'
++
++const authStore = useAuthStore()
+ 
+ const result = ref<any>(null)
+ const loading = ref(true)
+ const videoLoading = ref(false)
+ const recommendedVideos = ref<any[]>([])
+ 
+-const fetchRecommendations = async () => {
++const circumference = 2 * Math.PI * 52
++const knowledgeScorePct = computed(() => Math.round((authStore.user?.knowledge_score || 0) * 100))
++
++const ASSET_LINKS: Record<string, string> = {
++  'ETF': '/etf', '주식': '/etf', '국채': '/finlife', '채권': '/finlife',
++  '예금': '/finlife', '적금': '/finlife', '예적금': '/finlife', '배당주': '/etf',
++}
++const assetLink = (asset: string) => {
++  const hit = Object.keys(ASSET_LINKS).find((key) => asset.includes(key))
++  return hit ? ASSET_LINKS[hit] : null
++}
++
++const fetchRecommendations = async (isRefresh = false) => {
++  loading.value = true
+   try {
++    if (isRefresh) await authStore.fetchUser()
+     const response = await api.get('/recommend/api/')
+     result.value = response.data
+-    
++
+     // AI 팁이 있으면 자동으로 영상 검색 실행
+     if (result.value?.learning_tip) {
+       fetchRelatedVideos(result.value.learning_tip)
+     }
+   } catch (error) {
+     console.error('Recommendation fetch failed', error)
++    if (!isRefresh) result.value = null
+   } finally {
+     loading.value = false
+   }
+diff --git a/skeleton/.env b/skeleton/.env
+deleted file mode 100644
+index 96c0a79..0000000
+--- a/skeleton/.env
++++ /dev/null
+@@ -1,15 +0,0 @@
+-# LLM 공급자 선택 (UPSTAGE 권장)
+-MODE=UPSTAGE
+-
+-# 업스테이지 API 키를 입력하세요.
+-UPSTAGE_API_KEY=up_6PEuEkSsUnrXCzZlOgxQZZ7mGbbkA
+-
+-# 유명 투자자 포트폴리오 조회를 위한 FMP API 키
+-FMP_API_KEY=gKzEY4frz36m0ibPP5gwhvFXBR9LzSCf
+-
+-# OpenAI 키는 더 이상 사용하지 않으므로 비워두셔도 됩니다.
+-OPENAI_API_KEY=
+-
+-FINLIFE_API_KEY=b26e3630e17684a57d5a77e9bd514ae3
+-
+-
+diff --git a/skeleton/.gitignore b/skeleton/.gitignore
+index a979ee7..2f7cdab 100644
+--- a/skeleton/.gitignore
++++ b/skeleton/.gitignore
+@@ -1 +1,2 @@
+-/venv
+\ No newline at end of file
++/venv
++.env
+diff --git a/skeleton/accounts/serializers.py b/skeleton/accounts/serializers.py
+index 08734c2..68856f2 100644
+--- a/skeleton/accounts/serializers.py
++++ b/skeleton/accounts/serializers.py
+@@ -6,8 +6,11 @@ User = get_user_model()
+ class UserSerializer(serializers.ModelSerializer):
+     class Meta:
+         model = User
+-        fields = ['id', 'username', 'nickname', 'interest_stocks', 'profile_image', 'points', 'level', 'has_pet', 'pet_name', 'date_joined']
+-        read_only_fields = ['points', 'level', 'has_pet', 'date_joined']
++        fields = [
++            'id', 'username', 'nickname', 'interest_stocks', 'profile_image', 'points', 'level',
++            'has_pet', 'pet_name', 'date_joined', 'age', 'investment_experience', 'knowledge_score',
++        ]
++        read_only_fields = ['points', 'level', 'has_pet', 'date_joined', 'knowledge_score']
+ 
+ class SignupSerializer(serializers.ModelSerializer):
+     password = serializers.CharField(write_only=True)
+diff --git a/skeleton/accounts/views.py b/skeleton/accounts/views.py
+index 297387e..e80c756 100644
+--- a/skeleton/accounts/views.py
++++ b/skeleton/accounts/views.py
+@@ -108,7 +108,7 @@ def profile(request, username):
+ 
+ # --- API Views for Vue.js Frontend ---
+ 
+-from django.views.decorators.csrf import csrf_exempt
++from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+ 
+ @api_view(['POST'])
+ @permission_classes([AllowAny])
+@@ -155,8 +155,11 @@ def api_logout(request):
+ 
+ @api_view(['GET'])
+ @permission_classes([AllowAny])
++@ensure_csrf_cookie
+ def api_session_check(request):
+-    """세션 유효성 확인 API (403 에러 방지용)"""
++    """세션 유효성 확인 API (403 에러 방지용). 앱 로드 시 항상 호출되므로
++    여기서 csrftoken 쿠키를 함께 내려보내 이후의 모든 인증된 POST 요청이
++    CSRF 검증을 통과하도록 한다."""
+     if request.user.is_authenticated:
+         serializer = UserSerializer(request.user)
+         return Response({
+diff --git a/skeleton/commodity/__init__.py b/skeleton/commodity/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/skeleton/commodity/admin.py b/skeleton/commodity/admin.py
+new file mode 100644
+index 0000000..efc47f8
+--- /dev/null
++++ b/skeleton/commodity/admin.py
+@@ -0,0 +1,8 @@
++from django.contrib import admin
++from .models import CommodityPrice
++
++
++@admin.register(CommodityPrice)
++class CommodityPriceAdmin(admin.ModelAdmin):
++    list_display = ("asset_type", "date", "price")
++    list_filter = ("asset_type",)
+diff --git a/skeleton/commodity/apps.py b/skeleton/commodity/apps.py
+new file mode 100644
+index 0000000..70f8461
+--- /dev/null
++++ b/skeleton/commodity/apps.py
+@@ -0,0 +1,6 @@
++from django.apps import AppConfig
++
++
++class CommodityConfig(AppConfig):
++    default_auto_field = 'django.db.models.BigAutoField'
++    name = 'commodity'
+diff --git a/skeleton/commodity/migrations/0001_initial.py b/skeleton/commodity/migrations/0001_initial.py
+new file mode 100644
+index 0000000..c216191
+--- /dev/null
++++ b/skeleton/commodity/migrations/0001_initial.py
+@@ -0,0 +1,28 @@
++# Generated by Django 5.2 on 2026-06-22 05:36
++
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    initial = True
++
++    dependencies = [
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='CommodityPrice',
++            fields=[
++                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('asset_type', models.CharField(choices=[('gold', '금'), ('silver', '은')], max_length=10)),
++                ('date', models.DateField()),
++                ('price', models.DecimalField(decimal_places=2, max_digits=12)),
++            ],
++            options={
++                'ordering': ['date'],
++                'indexes': [models.Index(fields=['asset_type', 'date'], name='commodity_c_asset_t_fd03d9_idx')],
++                'unique_together': {('asset_type', 'date')},
++            },
++        ),
++    ]
+diff --git a/skeleton/commodity/migrations/__init__.py b/skeleton/commodity/migrations/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/skeleton/commodity/models.py b/skeleton/commodity/models.py
+new file mode 100644
+index 0000000..dc570d7
+--- /dev/null
++++ b/skeleton/commodity/models.py
+@@ -0,0 +1,18 @@
++from django.db import models
++
++
++class CommodityPrice(models.Model):
++    """금/은 일별 종가 (Gold_prices.xlsx / Silver_prices.xlsx 적재)"""
++    ASSET_CHOICES = [('gold', '금'), ('silver', '은')]
++
++    asset_type = models.CharField(max_length=10, choices=ASSET_CHOICES)
++    date = models.DateField()
++    price = models.DecimalField(max_digits=12, decimal_places=2)
++
++    class Meta:
++        unique_together = ('asset_type', 'date')
++        indexes = [models.Index(fields=['asset_type', 'date'])]
++        ordering = ['date']
++
++    def __str__(self):
++        return f"{self.asset_type} {self.date} {self.price}"
+diff --git a/skeleton/commodity/tests.py b/skeleton/commodity/tests.py
+new file mode 100644
+index 0000000..7ce503c
+--- /dev/null
++++ b/skeleton/commodity/tests.py
+@@ -0,0 +1,3 @@
++from django.test import TestCase
++
++# Create your tests here.
+diff --git a/skeleton/commodity/views.py b/skeleton/commodity/views.py
+new file mode 100644
+index 0000000..91ea44a
+--- /dev/null
++++ b/skeleton/commodity/views.py
+@@ -0,0 +1,3 @@
++from django.shortcuts import render
++
++# Create your views here.
+diff --git a/skeleton/community/admin.py b/skeleton/community/admin.py
+index b6fa934..844ba28 100644
+--- a/skeleton/community/admin.py
++++ b/skeleton/community/admin.py
+@@ -1,5 +1,5 @@
+ from django.contrib import admin
+-from .models import Post
++from .models import Post, Comment
+ 
+ 
+ @admin.register(Post)
+@@ -7,3 +7,9 @@ class PostAdmin(admin.ModelAdmin):
+     list_display = ("title", "asset_id", "author", "created_at")
+     list_filter = ("asset_id",)
+     search_fields = ("title", "content", "author")
++
++
++@admin.register(Comment)
++class CommentAdmin(admin.ModelAdmin):
++    list_display = ("post", "author", "content", "created_at")
++    search_fields = ("content",)
+diff --git a/skeleton/community/migrations/0002_comment.py b/skeleton/community/migrations/0002_comment.py
+new file mode 100644
+index 0000000..d666f54
+--- /dev/null
++++ b/skeleton/community/migrations/0002_comment.py
+@@ -0,0 +1,30 @@
++# Generated by Django 5.2 on 2026-06-22 05:36
++
++import django.db.models.deletion
++from django.conf import settings
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('community', '0001_initial'),
++        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='Comment',
++            fields=[
++                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('content', models.TextField()),
++                ('created_at', models.DateTimeField(auto_now_add=True)),
++                ('updated_at', models.DateTimeField(auto_now=True)),
++                ('author', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='comments', to=settings.AUTH_USER_MODEL)),
++                ('post', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='comments', to='community.post')),
++            ],
++            options={
++                'ordering': ['created_at'],
++            },
++        ),
++    ]
+diff --git a/skeleton/community/models.py b/skeleton/community/models.py
+index d83cf98..6f01a90 100644
+--- a/skeleton/community/models.py
++++ b/skeleton/community/models.py
+@@ -16,3 +16,18 @@ class Post(models.Model):
+ 
+     def __str__(self):
+         return self.title
++
++
++class Comment(models.Model):
++    """게시글 댓글"""
++    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments')
++    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comments')
++    content = models.TextField()
++    created_at = models.DateTimeField(auto_now_add=True)
++    updated_at = models.DateTimeField(auto_now=True)
++
++    class Meta:
++        ordering = ['created_at']
++
++    def __str__(self):
++        return f"{self.author} - {self.content[:20]}"
+diff --git a/skeleton/config/settings.py b/skeleton/config/settings.py
+index 90fb28c..78bab44 100644
+--- a/skeleton/config/settings.py
++++ b/skeleton/config/settings.py
+@@ -65,6 +65,7 @@ INSTALLED_APPS = [
+     'graph',
+     'recommend',
+     'finlife',
++    'commodity',
+ ]
+ 
+ # 금융감독원 API 키
+@@ -127,12 +128,32 @@ AUTH_USER_MODEL = 'accounts.User'
+ # Database
+ # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+ 
+-DATABASES = {
+-    'default': {
+-        'ENGINE': 'django.db.backends.sqlite3',
+-        'NAME': BASE_DIR / 'db.sqlite3',
++# DB_ENGINE=sqlite(기본값, 로컬 개발용) / DB_ENGINE=mysql(배포용, AWS RDS 등)
++# 컴퓨터를 바꿔가며 개발할 때는 .env 없이도 SQLite로 바로 동작하고,
++# 배포 시에는 .env에 DB_ENGINE=mysql + DB_* 값만 채우면 코드 수정 없이 전환된다.
++DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').strip().lower()
++
++if DB_ENGINE == 'mysql':
++    DATABASES = {
++        'default': {
++            'ENGINE': 'django.db.backends.mysql',
++            'NAME': os.getenv('DB_NAME'),
++            'USER': os.getenv('DB_USER'),
++            'PASSWORD': os.getenv('DB_PASSWORD'),
++            'HOST': os.getenv('DB_HOST', '127.0.0.1'),
++            'PORT': os.getenv('DB_PORT', '3306'),
++            'OPTIONS': {
++                'charset': 'utf8mb4',
++            },
++        }
++    }
++else:
++    DATABASES = {
++        'default': {
++            'ENGINE': 'django.db.backends.sqlite3',
++            'NAME': BASE_DIR / 'db.sqlite3',
++        }
+     }
+-}
+ 
+ 
+ # Password validation
+@@ -176,3 +197,5 @@ MEDIA_ROOT = BASE_DIR / 'media'
+ # 세션 설정 - 동시 요청 충돌 방지
+ SESSION_SAVE_EVERY_REQUEST = False
+ 
++DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
++
+diff --git a/skeleton/finlife/admin.py b/skeleton/finlife/admin.py
+new file mode 100644
+index 0000000..d033a15
+--- /dev/null
++++ b/skeleton/finlife/admin.py
+@@ -0,0 +1,12 @@
++from django.contrib import admin
++from .models import DepositSubscription, SavingSubscription
++
++
++@admin.register(DepositSubscription)
++class DepositSubscriptionAdmin(admin.ModelAdmin):
++    list_display = ("user", "option", "joined_at")
++
++
++@admin.register(SavingSubscription)
++class SavingSubscriptionAdmin(admin.ModelAdmin):
++    list_display = ("user", "option", "joined_at")
+diff --git a/skeleton/finlife/migrations/0003_depositsubscription_savingsubscription.py b/skeleton/finlife/migrations/0003_depositsubscription_savingsubscription.py
+new file mode 100644
+index 0000000..949fee2
+--- /dev/null
++++ b/skeleton/finlife/migrations/0003_depositsubscription_savingsubscription.py
+@@ -0,0 +1,40 @@
++# Generated by Django 5.2 on 2026-06-22 05:36
++
++import django.db.models.deletion
++from django.conf import settings
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ('finlife', '0002_savingproducts_savingoptions'),
++        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='DepositSubscription',
++            fields=[
++                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('joined_at', models.DateTimeField(auto_now_add=True)),
++                ('option', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='subscriptions', to='finlife.depositoptions')),
++                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='deposit_subscriptions', to=settings.AUTH_USER_MODEL)),
++            ],
++            options={
++                'unique_together': {('user', 'option')},
++            },
++        ),
++        migrations.CreateModel(
++            name='SavingSubscription',
++            fields=[
++                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('joined_at', models.DateTimeField(auto_now_add=True)),
++                ('option', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='subscriptions', to='finlife.savingoptions')),
++                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='saving_subscriptions', to=settings.AUTH_USER_MODEL)),
++            ],
++            options={
++                'unique_together': {('user', 'option')},
++            },
++        ),
++    ]
+diff --git a/skeleton/finlife/models.py b/skeleton/finlife/models.py
+index 0032131..b95d9d4 100644
+--- a/skeleton/finlife/models.py
++++ b/skeleton/finlife/models.py
+@@ -1,4 +1,5 @@
+ from django.db import models
++from django.conf import settings
+ 
+ class DepositProducts(models.Model):
+     fin_prdt_cd = models.CharField(max_length=100, unique=True) # 금융 상품 코드
+@@ -36,3 +37,23 @@ class SavingOptions(models.Model):
+     intr_rate = models.FloatField(default=-1, null=True, blank=True) # 저축 금리
+     intr_rate2 = models.FloatField(default=-1, null=True, blank=True) # 최고 우대 금리
+     save_trm = models.IntegerField() # 저축 기간
++
++
++class DepositSubscription(models.Model):
++    """예금 상품 가입 내역"""
++    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='deposit_subscriptions')
++    option = models.ForeignKey(DepositOptions, on_delete=models.CASCADE, related_name='subscriptions')
++    joined_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        unique_together = ('user', 'option')
++
++
++class SavingSubscription(models.Model):
++    """적금 상품 가입 내역"""
++    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saving_subscriptions')
++    option = models.ForeignKey(SavingOptions, on_delete=models.CASCADE, related_name='subscriptions')
++    joined_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        unique_together = ('user', 'option')
+diff --git a/skeleton/quiz/admin.py b/skeleton/quiz/admin.py
+index 8c38f3f..0049fa9 100644
+--- a/skeleton/quiz/admin.py
++++ b/skeleton/quiz/admin.py
+@@ -1,3 +1,21 @@
+ from django.contrib import admin
++from .models import QuizQuestion, QuizOption, QuizAttempt
+ 
+-# Register your models here.
++
++class QuizOptionInline(admin.TabularInline):
++    model = QuizOption
++    extra = 0
++
++
++@admin.register(QuizQuestion)
++class QuizQuestionAdmin(admin.ModelAdmin):
++    list_display = ("number", "category", "type", "level", "question")
++    list_filter = ("category", "type", "level")
++    search_fields = ("question", "weakness")
++    inlines = [QuizOptionInline]
++
++
++@admin.register(QuizAttempt)
++class QuizAttemptAdmin(admin.ModelAdmin):
++    list_display = ("user", "question", "is_correct", "answered_at")
++    list_filter = ("is_correct",)
+diff --git a/skeleton/quiz/management/commands/load_quiz_data.py b/skeleton/quiz/management/commands/load_quiz_data.py
+new file mode 100644
+index 0000000..5fc7ff2
+--- /dev/null
++++ b/skeleton/quiz/management/commands/load_quiz_data.py
+@@ -0,0 +1,72 @@
++import json
++
++from django.conf import settings
++from django.core.management.base import BaseCommand
++
++from graph.models import Concept
++from quiz.models import QuizOption, QuizQuestion
++
++
++class Command(BaseCommand):
++    help = "ddokdi_quiz_v1.json (600문항)을 QuizQuestion/QuizOption으로 적재하고, 약점(weakness)별 Concept을 연결한다."
++
++    def add_arguments(self, parser):
++        parser.add_argument(
++            "--file",
++            default=str(settings.BASE_DIR.parent / "ddokdi_quiz_v1.json"),
++            help="퀴즈 JSON 파일 경로 (기본값: 프로젝트 루트의 ddokdi_quiz_v1.json)",
++        )
++
++    def handle(self, *args, **options):
++        path = options["file"]
++        with open(path, encoding="utf-8") as f:
++            questions = json.load(f)
++
++        created, skipped = 0, 0
++
++        for q in questions:
++            if QuizQuestion.objects.filter(number=q["id"]).exists():
++                skipped += 1
++                continue
++
++            weakness = q["vulnerability_analysis"]["weakness"]
++            concept, _ = Concept.objects.get_or_create(
++                name=weakness,
++                defaults={
++                    "category": q["category"],
++                    "description": q["vulnerability_analysis"]["feedback"],
++                },
++            )
++
++            question = QuizQuestion.objects.create(
++                number=q["id"],
++                category=q["category"],
++                type=q["type"],
++                level=q["level"],
++                question=q["question"],
++                answer_index=q["answer"],
++                source_name=q.get("source", {}).get("name", ""),
++                source_type=q.get("source", {}).get("type", ""),
++                source_detail=q.get("source", {}).get("detail", ""),
++                explanation=q["explanation"],
++                weakness=weakness,
++                feedback=q["vulnerability_analysis"]["feedback"],
++                concept=concept,
++            )
++
++            QuizOption.objects.bulk_create([
++                QuizOption(
++                    question=question,
++                    order=idx + 1,
++                    content=opt["content"],
++                    is_correct=opt["is_correct"],
++                )
++                for idx, opt in enumerate(q["options"])
++            ])
++
++            created += 1
++
++        self.stdout.write(self.style.SUCCESS(
++            f"적재 완료: 신규 {created}문항, 중복 건너뜀 {skipped}문항 "
++            f"(전체 Concept 수: {Concept.objects.count()})"
++        ))
+diff --git a/skeleton/quiz/migrations/0001_initial.py b/skeleton/quiz/migrations/0001_initial.py
+new file mode 100644
+index 0000000..6c915aa
+--- /dev/null
++++ b/skeleton/quiz/migrations/0001_initial.py
+@@ -0,0 +1,68 @@
++# Generated by Django 5.2 on 2026-06-22 05:36
++
++import django.db.models.deletion
++from django.conf import settings
++from django.db import migrations, models
++
++
++class Migration(migrations.Migration):
++
++    initial = True
++
++    dependencies = [
++        ('graph', '0002_alter_concept_id_alter_userknowledge_id_relationship'),
++        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
++    ]
++
++    operations = [
++        migrations.CreateModel(
++            name='QuizQuestion',
++            fields=[
++                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('number', models.IntegerField(unique=True)),
++                ('category', models.CharField(choices=[('일반', '일반'), ('증권', '증권'), ('채권', '채권'), ('예금/적금', '예금/적금'), ('보험', '보험'), ('부동산', '부동산')], max_length=20)),
++                ('type', models.CharField(choices=[('경제이론', '경제이론'), ('상황판단', '상황판단'), ('지식', '지식'), ('사고력', '사고력'), ('시사', '시사')], max_length=20)),
++                ('level', models.IntegerField()),
++                ('question', models.TextField()),
++                ('answer_index', models.IntegerField()),
++                ('source_name', models.CharField(blank=True, max_length=150)),
++                ('source_type', models.CharField(blank=True, max_length=50)),
++                ('source_detail', models.CharField(blank=True, max_length=255)),
++                ('explanation', models.TextField()),
++                ('weakness', models.CharField(max_length=255)),
++                ('feedback', models.TextField()),
++                ('concept', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='quiz_questions', to='graph.concept')),
++            ],
++            options={
++                'ordering': ['number'],
++            },
++        ),
++        migrations.CreateModel(
++            name='QuizOption',
++            fields=[
++                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('order', models.IntegerField()),
++                ('content', models.TextField()),
++                ('is_correct', models.BooleanField(default=False)),
++                ('question', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='options', to='quiz.quizquestion')),
++            ],
++            options={
++                'ordering': ['order'],
++                'unique_together': {('question', 'order')},
++            },
++        ),
++        migrations.CreateModel(
++            name='QuizAttempt',
++            fields=[
++                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
++                ('is_correct', models.BooleanField()),
++                ('answered_at', models.DateTimeField(auto_now_add=True)),
++                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='quiz_attempts', to=settings.AUTH_USER_MODEL)),
++                ('selected_option', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='attempts', to='quiz.quizoption')),
++                ('question', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='attempts', to='quiz.quizquestion')),
++            ],
++            options={
++                'ordering': ['-answered_at'],
++            },
++        ),
++    ]
+diff --git a/skeleton/quiz/models.py b/skeleton/quiz/models.py
+index 71a8362..b59772e 100644
+--- a/skeleton/quiz/models.py
++++ b/skeleton/quiz/models.py
+@@ -1,3 +1,59 @@
+ from django.db import models
++from django.conf import settings
++from graph.models import Concept
+ 
+-# Create your models here.
++CATEGORY_CHOICES = [
++    ('일반', '일반'), ('증권', '증권'), ('채권', '채권'),
++    ('예금/적금', '예금/적금'), ('보험', '보험'), ('부동산', '부동산'),
++]
++TYPE_CHOICES = [
++    ('경제이론', '경제이론'), ('상황판단', '상황판단'), ('지식', '지식'),
++    ('사고력', '사고력'), ('시사', '시사'),
++]
++
++
++class QuizQuestion(models.Model):
++    """고정 문제 은행 (600문항)"""
++    number = models.IntegerField(unique=True)  # 원본 JSON의 id, 중복판별 키
++    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
++    type = models.CharField(max_length=20, choices=TYPE_CHOICES)
++    level = models.IntegerField()  # 1~5
++    question = models.TextField()
++    answer_index = models.IntegerField()  # 1-based, QuizOption.is_correct와 동일정보의 조회 편의용 사본
++    source_name = models.CharField(max_length=150, blank=True)
++    source_type = models.CharField(max_length=50, blank=True)
++    source_detail = models.CharField(max_length=255, blank=True)
++    explanation = models.TextField()
++    weakness = models.CharField(max_length=255)  # concept.name과 동일값, 원본 JSON과의 정합성 유지용 사본
++    feedback = models.TextField()
++    concept = models.ForeignKey(Concept, on_delete=models.SET_NULL, null=True, blank=True, related_name='quiz_questions')
++
++    class Meta:
++        ordering = ['number']
++
++    def __str__(self):
++        return f"#{self.number} {self.question[:30]}"
++
++
++class QuizOption(models.Model):
++    """문항당 선택지 (4개)"""
++    question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE, related_name='options')
++    order = models.IntegerField()  # 1~4, 지문의 ①②③④와 매칭
++    content = models.TextField()
++    is_correct = models.BooleanField(default=False)
++
++    class Meta:
++        unique_together = ('question', 'order')
++        ordering = ['order']
++
++
++class QuizAttempt(models.Model):
++    """사용자 풀이 이력 (이벤트 로그) — 지식 그래프(graph.UserKnowledge) 갱신의 원천 데이터"""
++    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='quiz_attempts')
++    question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE, related_name='attempts')
++    selected_option = models.ForeignKey(QuizOption, on_delete=models.SET_NULL, null=True, blank=True, related_name='attempts')
++    is_correct = models.BooleanField()
++    answered_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        ordering = ['-answered_at']
+diff --git a/skeleton/quiz/views.py b/skeleton/quiz/views.py
+index 3b6a149..cf9e481 100644
+--- a/skeleton/quiz/views.py
++++ b/skeleton/quiz/views.py
+@@ -56,58 +56,84 @@ def check_answer(request):
+ 
+ # --- API Views for Vue.js Frontend ---
+ 
++from graph.models import UserKnowledge
++from .models import QuizQuestion, QuizAttempt
++
++
++def _serialize_quiz(question):
++    options = list(question.options.order_by('order'))
++    return {
++        'id': question.id,
++        'question': question.question,
++        'options': [opt.content for opt in options],
++        'category': question.category,
++        'type': question.type,
++        'level': question.level,
++    }
++
++
+ @api_view(['GET'])
+ @permission_classes([IsAuthenticated])
+ def api_quiz_generate(request):
+-    """새로운 퀴즈 생성 API"""
+-    quiz_data = generate_quiz()
+-    if not quiz_data:
+-        return Response({"error": "Failed to generate quiz"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+-    
+-    # 세션에 퀴즈 정보 저장 (검증 및 지식 그래프용)
+-    request.session['quiz_answer'] = quiz_data.get('answer_index')
+-    request.session['quiz_explanation'] = quiz_data.get('explanation')
+-    request.session['quiz_topic'] = quiz_data.get('concept', '일반 금융') # 토픽 저장
+-    
+-    return Response(quiz_data)
++    """DB 문제 은행(600문항)에서 무작위로 한 문항을 출제"""
++    question = QuizQuestion.objects.order_by('?').first()
++    if not question:
++        return Response({"error": "퀴즈 문제가 없습니다."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+ 
++    # 검증 시 사용할 문항 id만 세션에 저장 (정답 자체는 서버에서만 들고 있음)
++    request.session['quiz_question_id'] = question.id
++
++    return Response(_serialize_quiz(question))
+ 
+-from graph.models import Concept, UserKnowledge
+ 
+ @api_view(['POST'])
+ @permission_classes([IsAuthenticated])
+ def api_quiz_check(request):
+-    """퀴즈 정답 확인 및 지식 그래프 업데이트 API"""
++    """퀴즈 정답 확인, 풀이 이력(QuizAttempt) 기록, 지식 그래프 업데이트"""
+     user_answer = request.data.get('answer')
+     if user_answer is None:
+         return Response({"error": "Answer is required"}, status=status.HTTP_400_BAD_REQUEST)
+-        
+-    user_answer = int(user_answer)
+-    correct_answer = request.session.get('quiz_answer')
+-    explanation = request.session.get('quiz_explanation', '')
+-    topic = request.session.get('quiz_topic', '일반 금융') # 세션에서 토픽 추출
+-    
+-    if correct_answer is None:
++
++    question_id = request.session.get('quiz_question_id')
++    if question_id is None:
+         return Response({"error": "No active quiz session"}, status=status.HTTP_400_BAD_REQUEST)
+-        
+-    is_correct = (user_answer == correct_answer)
+-    
+-    # 지식 그래프 업데이트
+-    concept, _ = Concept.objects.get_or_create(name=topic, defaults={'category': '금융 일반'})
+-    knowledge, _ = UserKnowledge.objects.get_or_create(user=request.user, concept=concept)
+-    knowledge.update_mastery(is_correct)
++
++    try:
++        question = QuizQuestion.objects.get(id=question_id)
++    except QuizQuestion.DoesNotExist:
++        return Response({"error": "Quiz question not found"}, status=status.HTTP_404_NOT_FOUND)
++
++    options = list(question.options.order_by('order'))
++    user_answer = int(user_answer)
++    if user_answer < 0 or user_answer >= len(options):
++        return Response({"error": "Invalid answer index"}, status=status.HTTP_400_BAD_REQUEST)
++
++    selected_option = options[user_answer]
++    is_correct = selected_option.is_correct
++
++    QuizAttempt.objects.create(
++        user=request.user,
++        question=question,
++        selected_option=selected_option,
++        is_correct=is_correct,
++    )
++
++    # 지식 그래프 업데이트 (문항에 연결된 약점 개념 기준)
++    if question.concept:
++        knowledge, _ = UserKnowledge.objects.get_or_create(user=request.user, concept=question.concept)
++        knowledge.update_mastery(is_correct)
+ 
+     if is_correct:
+         user = request.user
+         user.points += 10
+         user.update_level()
+-        message = f"정답입니다! 10포인트를 획득했습니다."
++        message = "정답입니다! 10포인트를 획득했습니다."
+     else:
+         message = "아쉽게도 틀렸습니다. 해설을 읽어보세요!"
+-        
++
+     return Response({
+         "is_correct": is_correct,
+-        "explanation": explanation,
++        "explanation": question.explanation,
+         "message": message,
+         "points": request.user.points,
+         "level": request.user.level,
+diff --git a/skeleton/requirements.txt b/skeleton/requirements.txt
+index 1975078..416affd 100644
+--- a/skeleton/requirements.txt
++++ b/skeleton/requirements.txt
+@@ -47,3 +47,4 @@ websockets==16.0
+ yfinance==1.3.0
+ djangorestframework
+ django-cors-headers
++mysqlclient==2.2.7

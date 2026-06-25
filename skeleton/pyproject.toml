@@ -1,0 +1,13 @@
+[tool.ruff]
+line-length = 119
+exclude = [
+    "*/migrations/*",
+    "venv",
+    "__pycache__",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = [
+    "E501",  # line length handled loosely; long Korean strings/URLs are common here
+]

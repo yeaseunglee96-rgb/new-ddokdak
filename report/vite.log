@@ -1,0 +1,17 @@
+
+> neuromap-frontend@0.0.0 dev
+> vite
+
+
+  [32m[1mVITE[22m v6.4.3[39m  [2mready in [0m[1m2796[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5180[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2mPM 2:46:41[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 2:46:59[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 2:51:50[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 2:52:04[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 2:57:27[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 2:57:40[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 3:01:47[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m
+[2mPM 3:04:50[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/NeuroMapView.vue, /src/style.css[22m

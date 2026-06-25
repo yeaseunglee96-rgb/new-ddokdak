@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}상점 | Purple Finance{% endblock %}
+
+{% block content %}
+<style>
+    .shop-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .shop-section {
+        margin-top: 2.25rem;
+    }
+
+    .shop-section-title {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .background-preview {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 0.75rem;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+        margin-bottom: 1rem;
+    }
+
+    .equipped-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 2.75rem;
+        border-radius: var(--radius-md);
+        background: #ECFDF5;
+        color: #047857;
+        font-weight: 800;
+    }
+</style>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+        <h2 style="font-weight: 800; margin: 0;">상점</h2>
+        <div style="background: var(--color-primary); color: white; padding: 0.5rem 1.25rem; border-radius: 2rem; font-weight: 700;">
+            보유 포인트 {{ points }}P
+        </div>
+    </div>
+
+    <section class="shop-section">
+        <h3 class="shop-section-title">의상</h3>
+        <div class="shop-grid">
+            {% for item in items %}
+            <div class="card" style="text-align: center; padding: 1.5rem; transition: var(--transition);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">{{ item.icon }}</div>
+                <h4 style="margin: 0 0 0.5rem 0;">{{ item.name }}</h4>
+                <p style="font-weight: 700; color: var(--color-primary); margin-bottom: 1rem;">{{ item.price }}P</p>
+
+                {% if item.owned %}
+                    <a href="{% url 'buddy:equip_item' item.id %}" class="btn btn-secondary" style="width: 100%;">
+                        {% if pet.equipped_item == item.id %}장착 해제{% else %}장착하기{% endif %}
+                    </a>
+                {% else %}
+                    <a href="{% url 'buddy:buy_item' item.id %}" class="btn btn-primary" style="width: 100%;">구매하기</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="shop-section">
+        <h3 class="shop-section-title">배경</h3>
+        <div class="shop-grid">
+            {% for background in backgrounds %}
+            <div class="card" style="text-align: center; padding: 1.25rem; transition: var(--transition);">
+                <div class="background-preview" style="background-image: url('{% static background.image %}');"></div>
+                <h4 style="margin: 0 0 0.5rem 0;">{{ background.name }}</h4>
+                <p style="font-weight: 700; color: var(--color-primary); margin-bottom: 1rem;">
+                    {% if background.price == 0 %}기본 제공{% else %}{{ background.price }}P{% endif %}
+                </p>
+
+                {% if background.equipped %}
+                    <div class="equipped-badge">적용 중</div>
+                {% elif background.owned %}
+                    <a href="{% url 'buddy:equip_background' background.id %}" class="btn btn-secondary" style="width: 100%;">적용하기</a>
+                {% else %}
+                    <a href="{% url 'buddy:buy_background' background.id %}" class="btn btn-primary" style="width: 100%;">구매하기</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'buddy:index' %}" class="btn btn-secondary">집으로 돌아가기</a>
+    </div>
+</div>
+{% endblock %}

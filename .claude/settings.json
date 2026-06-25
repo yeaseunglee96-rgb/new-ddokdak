@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(node -e \"const d=JSON.parse(require('fs').readFileSync(0,'utf8'));const fp=(d.tool_input&&d.tool_input.file_path)||(d.tool_response&&d.tool_response.filePath)||'';console.log((fp.includes('skeleton')&&fp.endsWith('.py'))?fp:'')\"); if [ -n \"$f\" ]; then (cd \"/c/Users/SSAFY/Desktop/last_pjt/FinGuard_Dev_version/skeleton\" && ./venv/Scripts/python.exe manage.py check) 2>&1; fi",
+            "timeout": 30,
+            "statusMessage": "Checking Django config..."
+          }
+        ]
+      }
+    ]
+  }
+}

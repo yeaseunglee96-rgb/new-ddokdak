@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}ETF 검색 | Purple Finance{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header { margin-bottom: 2.5rem; }
+  .page-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.05em; margin-bottom: 0.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .asset-card { display: flex; flex-direction: column; height: 100%; }
+  .asset-category { font-size: 0.8rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .asset-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--color-text); }
+  .asset-desc { font-size: 0.95rem; color: var(--color-text-muted); flex: 1; margin-bottom: 1.5rem; line-height: 1.6; }
+  .asset-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid var(--color-bg); }
+  .risk-badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 4px; }
+  .risk-high { background: #FEE2E2; color: #DC2626; }
+  .risk-mid { background: #FEF3C7; color: #D97706; }
+  .risk-low { background: #DCFCE7; color: #059669; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">ISA용 미국 ETF 검색</h1>
+  <p class="text-muted">국내 상장된 미국 지수 추종 ETF 정보를 한눈에 비교해 보세요.</p>
+</div>
+
+<div class="grid">
+  {% for asset in assets %}
+  <a href="{% url 'community:board' asset.id %}" style="text-decoration: none; color: inherit;">
+    <div class="card asset-card">
+      <div class="asset-category">{{ asset.category }}</div>
+      <div class="asset-name">{{ asset.name }}</div>
+      <p class="asset-desc">{{ asset.description|truncatechars:80 }}</p>
+      <div class="asset-footer">
+        <span class="risk-badge {% if '고' in asset.risk_level %}risk-high{% elif '저' in asset.risk_level %}risk-low{% else %}risk-mid{% endif %}">
+          {{ asset.risk_level }}
+        </span>
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary);">토론 참여하기 →</span>
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="card" style="grid-column: 1/-1; text-align: center; padding: 4rem;">
+    <p class="text-muted">등록된 자산 정보가 없습니다.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

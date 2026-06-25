@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}나의 금융 메이트 | Purple Finance{% endblock %}
+
+{% block content %}
+<style>
+    /* 1. 강아지 마당 배경 구현 (CSS 아트) */
+    #pet-yard {
+        position: relative;
+        height: 450px;
+        background: #94d352; /* 잔디색 */
+        border-radius: 2rem;
+        background-image: url("{% static current_background.image %}");
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: inset 0 0 50px rgba(0,0,0,0.1), var(--shadow-lg);
+        border: 8px solid #6b4423; /* 울타리 느낌 */
+    }
+
+    /* 강아지 집 */
+    .dog-house {
+        position: absolute;
+        bottom: 20%;
+        right: 10%;
+        width: 150px;
+        height: 150px;
+        background: #a36a3e;
+        border-radius: 10px 10px 0 0;
+        z-index: 1;
+    }
+    .dog-house::before { /* 지붕 */
+        content: '';
+        position: absolute;
+        top: -40px;
+        left: -10px;
+        width: 170px;
+        height: 80px;
+        background: #7c4a25;
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+    .dog-house-door {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 80px;
+        background: #331a00;
+        border-radius: 30px 30px 0 0;
+    }
+
+    /* 강아지 본체 */
+    #moving-pet {
+        position: absolute;
+        width: 200px; /* 스프라이트 크기에 맞춰 조정 */
+        height: 200px;
+        cursor: pointer;
+        transition: left 2.5s linear, top 2.5s linear;
+        user-select: none;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        filter: drop-shadow(0 10px 5px rgba(0,0,0,0.2));
+    }
+
+    /* 스프라이트 컨테이너 */
+    #pet-sprite {
+        width: 256px;
+        height: 256px;
+        background-repeat: no-repeat;
+        background-size: 2816px 1536px; /* 11 columns, 6 rows */
+        transform: scale(0.6); /* 너무 커서 축소 */
+        transform-origin: bottom center;
+        image-rendering: pixelated;
+    }
+
+    /* 2. 실제로 걷는 듯한 애니메이션 (좌우 흔들림 추가) */
+    @keyframes real-walk {
+        0% { transform: scale(0.6) translateY(0) rotate(-2deg); }
+        50% { transform: scale(0.6) translateY(-10px) rotate(2deg); }
+        100% { transform: scale(0.6) translateY(0) rotate(-2deg); }
+    }
+
+    .walking-anim {
+        animation: real-walk 0.6s infinite ease-in-out;
+    }
+
+    /* 애교 점프 */
+    @keyframes pet-joy {
+        0%, 100% { transform: scale(0.6) translateY(0); }
+        50% { transform: scale(0.7) translateY(-40px); }
+    }
+    .joy-anim {
+        animation: pet-joy 0.5s infinite ease-out;
+    }
+
+    .pet-accessory {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        font-size: 2rem;
+        pointer-events: none;
+        z-index: 11;
+    }
+
+    .name-tag {
+        background: rgba(255,255,255,0.9);
+        color: #5d4037;
+        padding: 2px 12px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        margin-top: -30px; /* 스프라이트 위치에 맞춰 조정 */
+        font-weight: 800;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border: 2px solid #a36a3e;
+        white-space: nowrap;
+    }
+
+    /* 배경 장식 */
+    .cloud {
+        position: absolute;
+        background: white;
+        border-radius: 50px;
+        opacity: 0.8;
+    }
+
+</style>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    {% if not pet %}
+    <!-- 입양 전 화면 -->
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 5rem; margin-bottom: 2rem;">🐕</div>
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem;">나만의 금융 메이트를 만나보세요</h2>
+        <p class="text-muted" style="margin-bottom: 2.5rem; font-size: 1.1rem; line-height: 1.6;">
+            금융 퀴즈로 모은 <strong>100 포인트</strong>로 강아지를 입양할 수 있습니다.<br>
+            강아지는 매일 뉴스를 가져오고 당신의 투자를 도와줄 거예요!
+        </p>
+        
+        <form action="{% url 'buddy:adopt' %}" method="POST" style="max-width: 400px; margin: 0 auto;">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem;">
+                <input type="text" name="pet_name" placeholder="강아지 이름을 지어주세요" required maxlength="10" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 3.5rem; font-size: 1.2rem;">100P로 입양하기</button>
+        </form>
+    </div>
+    {% else %}
+    <!-- 3. 강아지 집 배경 (Yard) -->
+    <div id="pet-yard">
+        <!-- 구름 장식 -->
+        <div class="cloud" style="top: 10%; left: 10%; width: 100px; height: 30px;"></div>
+        <div class="cloud" style="top: 15%; right: 20%; width: 120px; height: 40px;"></div>
+        
+        <!-- 강아지 집 -->
+        <div class="dog-house">
+            <div class="dog-house-door"></div>
+            <div style="position:absolute; top:-60px; left:50%; transform:translateX(-50%); color:white; font-weight:900; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">{{ pet.name }}'s HOME</div>
+        </div>
+
+        <!-- 움직이는 강아지 -->
+        <div id="moving-pet">
+            <div id="pet-sprite" style="background-image: url('{% static 'buddy/image/Sprite_basic.png' %}');"></div>
+            {% if equipped_icon %}
+                <span class="pet-accessory">{{ equipped_icon }}</span>
+            {% endif %}
+            <div class="name-tag">{{ pet.name }}</div>
+        </div>
+
+        <div style="position: absolute; top: 1rem; left: 1.5rem; background: rgba(255,255,255,0.7); padding: 0.5rem 1rem; border-radius: 1rem; font-weight: 700;">
+             🐾 Lv. {{ pet.level }} | {{ pet.exp }}/{{ max_exp }} EXP
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <a href="{% url 'buddy:interact' 'feed' %}" class="card" style="text-decoration: none; text-align: center; padding: 1.5rem; background: #FEF2F2; border: 2px solid #FECACA; transition: var(--transition);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🍖</div>
+            <h3 style="margin: 0; color: #991B1B;">먹이 주기 (20P)</h3>
+        </a>
+        <a href="{% url 'buddy:interact' 'play' %}" class="card" style="text-decoration: none; text-align: center; padding: 1.5rem; background: #F0FDF4; border: 2px solid #BBF7D0; transition: var(--transition);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎾</div>
+            <h3 style="margin: 0; color: #166534;">놀아주기 (장난감)</h3>
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <a href="{% url 'buddy:talk' 'news' %}" class="card" style="text-decoration: none; text-align: center; padding: 2rem; transition: var(--transition);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📰</div>
+            <h3 style="margin: 0; color: var(--color-text);">오늘의 뉴스 가져와!</h3>
+        </a>
+        
+        <a href="{% url 'buddy:talk' 'stock' %}" class="card" style="text-decoration: none; text-align: center; padding: 2rem; transition: var(--transition);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💡</div>
+            <h3 style="margin: 0; color: var(--color-text);">투자 종목 추천해줘!</h3>
+        </a>
+    </div>
+
+    <a href="{% url 'buddy:shop' %}" class="card" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; background: #FFF7ED; border: 2px solid #FED7AA;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="font-size: 2.5rem;">상</div>
+            <div>
+                <h3 style="margin: 0; color: #9A3412;">상점</h3>
+                <p style="margin: 0; color: #C2410C; font-size: 0.9rem;">포인트로 옷과 배경을 꾸며보세요!</p>
+            </div>
+        </div>
+        <div style="font-size: 1.5rem; color: #F97316;">→</div>
+    </a>
+
+    <script>
+        const pet = document.getElementById('moving-pet');
+        const yard = document.getElementById('pet-yard');
+        const petSprite = document.getElementById('pet-sprite');
+
+        let currentX = 100;
+        let currentY = 200;
+        let isBusy = false;
+        let frame = 0;
+        let animationInterval;
+
+        const sprites = {
+            basic: "{% static 'buddy/image/Sprite_basic.png' %}",
+            happy: "{% static 'buddy/image/Sprite_happy.png' %}",
+            eating: "{% static 'buddy/image/Sprite_eating.png' %}",
+            snooze: "{% static 'buddy/image/Sprite_snooze.png' %}"
+        };
+
+        function setSprite(type) {
+            petSprite.style.backgroundImage = `url('${sprites[type]}')`;
+        }
+
+        function animateSprite(row, startFrame, endFrame, speed = 100) {
+            clearInterval(animationInterval);
+            let currentFrame = startFrame;
+            animationInterval = setInterval(() => {
+                const col = currentFrame % 11;
+                const r = row;
+                petSprite.style.backgroundPosition = `-${col * 256}px -${r * 256}px`;
+                currentFrame++;
+                if (currentFrame > endFrame) currentFrame = startFrame;
+            }, speed);
+        }
+
+        function updatePetState(state) {
+            petSprite.classList.remove('walking-anim', 'joy-anim');
+            if (state === 'walking') {
+                petSprite.classList.add('walking-anim');
+                setSprite('basic');
+                animateSprite(1, 11, 21, 80); // 걷기 행 (가정)
+            } else if (state === 'idle') {
+                setSprite('basic');
+                animateSprite(0, 0, 10, 150); // 대기 행 (가정)
+            } else if (state === 'sitting') {
+                setSprite('snooze');
+                animateSprite(0, 0, 10, 200);
+            } else if (state === 'happy') {
+                petSprite.classList.add('joy-anim');
+                setSprite('happy');
+                animateSprite(0, 0, 10, 100);
+            }
+        }
+        
+        function randomMove() {
+            if (isBusy) return;
+
+            const action = Math.random();
+            
+            if (action < 0.6) { // 60% 확률로 걷기
+                const maxX = yard.clientWidth - 200;
+                const maxY = yard.clientHeight - 200;
+                const nextX = Math.random() * maxX;
+                const nextY = Math.random() * maxY + 100;
+
+                updatePetState('walking');
+                
+                // 방향 전환
+                if (nextX < currentX) petSprite.style.transform = 'scale(0.6) scaleX(-1)';
+                else petSprite.style.transform = 'scale(0.6) scaleX(1)';
+
+                pet.style.left = nextX + 'px';
+                pet.style.top = nextY + 'px';
+                
+                currentX = nextX;
+                currentY = nextY;
+
+                // 도착 후 상태 변경
+                setTimeout(() => {
+                    if (!isBusy) updatePetState('idle');
+                }, 2500);
+
+            } else { // 40% 확률로 앉아서 쉬기
+                updatePetState('sitting');
+            }
+        }
+
+        // 초기화
+        pet.style.left = currentX + 'px';
+        pet.style.top = currentY + 'px';
+        updatePetState('idle');
+
+        // 메시지 체크하여 애니메이션 트리거
+        document.addEventListener('DOMContentLoaded', () => {
+            const messages = document.querySelectorAll('.messages li');
+            messages.forEach(msg => {
+                if (msg.innerText.includes('맛있게 먹었다')) {
+                    isBusy = true;
+                    setSprite('eating');
+                    animateSprite(0, 0, 10, 150);
+                    setTimeout(() => { isBusy = false; updatePetState('idle'); }, 4000);
+                } else if (msg.innerText.includes('즐겁게 놀았다')) {
+                    isBusy = true;
+                    updatePetState('happy');
+                    setTimeout(() => { isBusy = false; updatePetState('idle'); }, 4000);
+                }
+            });
+        });
+
+        // 4초마다 행동 결정
+        setInterval(randomMove, 4000);
+
+        // 애교 이벤트
+        pet.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isBusy) return;
+            isBusy = true;
+            
+            updatePetState('happy');
+
+            // 하트 팡팡
+            for(let i=0; i<5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.style.position = 'absolute';
+                    heart.style.left = (pet.offsetLeft + 50 + Math.random()*100) + 'px';
+                    heart.style.top = (pet.offsetTop + Math.random()*50) + 'px';
+                    heart.style.fontSize = '2rem';
+                    heart.innerText = '❤️';
+                    heart.style.transition = 'all 1s';
+                    heart.style.pointerEvents = 'none';
+                    heart.style.zIndex = '100';
+                    yard.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.style.transform = 'translateY(-100px)';
+                        heart.style.opacity = '0';
+                    }, 10);
+                    setTimeout(() => heart.remove(), 1000);
+                }, i * 150);
+            }
+
+            setTimeout(() => {
+                isBusy = false;
+                updatePetState('idle');
+            }, 3000);
+        });
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

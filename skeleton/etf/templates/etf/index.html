@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}ISA 미국 ETF 검색 | Purple Finance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-container { margin-bottom: 3rem; text-align: center; }
+    .search-box { display: flex; max-width: 600px; margin: 0 auto; gap: 0.5rem; }
+    
+    .etf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+    .etf-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; }
+    
+    .price-up { color: #DC2626; }
+    .price-down { color: #2563EB; }
+    
+    .ticker-label { font-size: 0.75rem; background: var(--color-bg); padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--color-text-muted); font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <h1 class="page-title">ISA 계좌 전용 미국 ETF</h1>
+    <p class="text-muted" style="margin-bottom: 2rem;">절세 혜택과 미국 성장을 동시에! 국내 상장된 미국 지수 ETF를 실시간 시세로 확인하세요.</p>
+    
+    <form action="{% url 'etf:index' %}" method="GET" class="search-box">
+        <input type="text" name="q" placeholder="ETF 명칭 검색 (예: S&P500)" value="{{ query }}">
+        <button type="submit" class="btn btn-primary" style="white-space: nowrap;">검색</button>
+    </form>
+</div>
+
+<div class="etf-list">
+    {% for etf in etfs %}
+    <a href="{% url 'etf:detail' etf.ticker %}" class="card etf-card">
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                <span class="badge" style="background: var(--color-primary-light); color: var(--color-primary);">{{ etf.category }}</span>
+                <span class="ticker-label">{{ etf.ticker }}</span>
+            </div>
+            <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--color-text);">{{ etf.name }}</h3>
+        </div>
+        
+        <div style="margin-top: 2rem;">
+            <div style="font-size: 1.5rem; font-weight: 800;">{{ etf.price|floatformat:0 }}원</div>
+            <div style="font-weight: 600; font-size: 0.9rem;" class="{% if etf.change > 0 %}price-up{% elif etf.change < 0 %}price-down{% endif %}">
+                {% if etf.change > 0 %}▲{% elif etf.change < 0 %}▼{% endif %}
+                {{ etf.change|floatformat:0 }} ({{ etf.change_percent|floatformat:2 }}%)
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 5rem 0;">
+        <p class="text-muted">검색 결과가 없습니다.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+Sprite sheet of a cute sitting cartoon dog, idle animation sequence,
+4 frames showing subtle breathing motion (chest slightly expanding and contracting),eyes blinking once, transparent background, consistent art style,top-down frame layout, pixel art OR flat 2D style, same character across all frames
+
+
+Sprite sheet of a cute sitting cartoon dog, happy animation,
+
+6 frames showing tail wagging enthusiastically left and right,ears bouncing slightly, big smile expression, small sparkles around head,transparent background, flat 2D cartoon style, uniform frame size

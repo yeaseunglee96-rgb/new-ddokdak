@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ etf.name }} 상세 | Purple Finance{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .detail-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; }
+    .stat-row { display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--color-bg); }
+    .stat-label { color: var(--color-text-muted); font-size: 0.9rem; }
+    .stat-value { font-weight: 700; color: var(--color-text); }
+    .ai-card { background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); border: 1px solid var(--color-primary-light); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'etf:index' %}" class="text-muted" style="text-decoration: none;">← 목록으로 돌아가기</a>
+</div>
+
+<div class="detail-grid">
+    <!-- 왼쪽: 차트 및 AI 분석 -->
+    <div>
+        <div class="card" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+                <div>
+                    <span class="badge">{{ etf.category }}</span>
+                    <h1 style="margin: 0.5rem 0; font-size: 2rem; font-weight: 800;">{{ etf.name }}</h1>
+                    <code style="color: var(--color-primary); font-weight: 700;">{{ etf.ticker }}</code>
+                </div>
+            </div>
+            
+            <h3 style="font-size: 1rem; margin-bottom: 1.5rem;">최근 1개월 주가 추이</h3>
+            <canvas id="priceChart" style="max-height: 350px;"></canvas>
+        </div>
+
+        {% if ai_analysis %}
+        <div class="card ai-card">
+            <h3 style="margin-top: 0; color: var(--color-primary); font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                ✨ AI 투자 전략 분석
+            </h3>
+            <p style="line-height: 1.7; color: var(--color-text); margin: 1rem 0;">
+                <strong>주요 전략:</strong> {{ ai_analysis.strategy }}
+            </p>
+            
+            {% if ai_analysis.top_holdings %}
+            <div style="margin: 1.5rem 0;">
+                <strong style="display: block; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--color-secondary-hover);">주요 보유 종목</strong>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    {% for stock in ai_analysis.top_holdings %}
+                        <span style="background: #fff; border: 1px solid var(--color-primary-light); padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-weight: 500; color: var(--color-text);">
+                            {{ stock }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div style="background: #fff; padding: 1rem; border-radius: var(--radius-md); border-left: 4px solid var(--color-primary);">
+                <p style="margin: 0; font-style: italic; color: var(--color-secondary-hover);">"{{ ai_analysis.ai_comment }}"</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 오른쪽: 상세 지표 -->
+    <div>
+        <div class="card">
+            <h3 style="margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid var(--color-primary); padding-bottom: 0.5rem; display: inline-block;">주요 투자 지표</h3>
+            
+            <div class="stat-row">
+                <span class="stat-label">현재가</span>
+                <span class="stat-value">{{ info.currentPrice|floatformat:0 }}원</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">운용보수(연)</span>
+                <span class="stat-value" style="color: var(--color-primary);">{{ ai_analysis.expense_ratio|default:"정보없음" }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">배당 수익률</span>
+                <span class="stat-value">{{ ai_analysis.dividend_yield|default:"정보없음" }}</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">운용사</span>
+                <span class="stat-value">{{ info.fundFamily|default:"KRX 상장사" }}</span>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.25rem; background: var(--color-bg); border-radius: var(--radius-md);">
+                <p style="margin: 0; font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.6;">
+                    * 위 지표 중 일부는 <strong>Upstage AI</strong>가 해당 종목의 공시 정보를 분석하여 추정한 데이터입니다. 실제 수치와 차이가 있을 수 있으므로 투자 시 운용사 공식 홈페이지를 반드시 확인하시기 바랍니다.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_data.labels|safe }},
+            datasets: [{
+                label: '종가',
+                data: {{ chart_data.values|safe }},
+                borderColor: '#7C3AED',
+                backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: '#F3F4F6' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Python
+skeleton/venv/
+skeleton/__pycache__/
+skeleton/**/__pycache__/
+skeleton/db.sqlite3
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Playwright debug artifacts
+.playwright-mcp/

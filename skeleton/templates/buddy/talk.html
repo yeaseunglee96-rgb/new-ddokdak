@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}메이트와의 대화 | Purple Finance{% endblock %}
+
+{% block content %}
+<style>
+    /* 메신저 스타일 UI */
+    .chat-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        background: #f8f9fa;
+        border-radius: 2rem;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: 1px solid rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 헤더 디자인 */
+    .chat-header {
+        background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+        color: white;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        z-index: 10;
+    }
+
+    .back-btn {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        font-size: 1.5rem;
+        transition: all 0.2s;
+        line-height: 1;
+    }
+    .back-btn:hover { color: white; transform: translateX(-3px); }
+
+    .header-info h2 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+    .header-info span { font-size: 0.85rem; opacity: 0.8; }
+
+    /* 채팅 바디 */
+    .chat-body {
+        padding: 2.5rem 2rem;
+        background-color: #f0f2f5;
+        background-image: radial-gradient(#d1d1d1 0.5px, transparent 0.5px);
+        background-size: 20px 20px;
+        min-height: 450px;
+        max-height: 600px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    /* 강아지 메시지 그룹 */
+    .chat-row {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        max-width: 90%;
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .pet-avatar {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        border: 2px solid #ddd;
+        flex-shrink: 0;
+    }
+
+    .bubble-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sender-tag {
+        font-weight: 800;
+        color: #4b5563;
+        font-size: 0.95rem;
+        margin-left: 5px;
+    }
+
+    /* 말풍선 스타일 */
+    .chat-bubble {
+        background: white;
+        padding: 1.2rem 1.8rem;
+        border-radius: 0 1.5rem 1.5rem 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        position: relative;
+        line-height: 1.7;
+        color: #1f2937;
+        font-size: 1.05rem;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+    .chat-bubble::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -10px;
+        width: 15px;
+        height: 15px;
+        background: white;
+        clip-path: polygon(100% 0, 0 0, 100% 100%);
+    }
+
+    /* 타이핑 인디케이터 */
+    .typing-dots {
+        display: flex;
+        gap: 4px;
+        padding: 10px 15px;
+        background: white;
+        border-radius: 1rem;
+        width: fit-content;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .dot {
+        width: 8px;
+        height: 8px;
+        background: #9ca3af;
+        border-radius: 50%;
+        animation: dot-jump 1.4s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dot-jump {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    /* 하트 파티클 효과 */
+    .heart-float {
+        position: fixed;
+        pointer-events: none;
+        animation: float-up 1s ease-out forwards;
+        z-index: 100;
+    }
+    @keyframes float-up {
+        0% { transform: translate(0, 0) scale(1); opacity: 1; }
+        100% { transform: translate(0, -100px) scale(1.5); opacity: 0; }
+    }
+
+    /* 하단 버튼 */
+    .chat-footer {
+        background: white;
+        padding: 1.5rem;
+        text-align: center;
+        border-top: 1px solid #edf2f7;
+    }
+
+    .confirm-btn {
+        background: #fdf2f8;
+        color: #db2777;
+        border: 2px solid #fbcfe8;
+        padding: 0.8rem 3rem;
+        border-radius: 2rem;
+        font-weight: 800;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: inline-block;
+    }
+    .confirm-btn:hover { background: #fce7f3; transform: scale(1.05); box-shadow: 0 5px 15px rgba(219,39,119,0.1); }
+</style>
+
+<div class="chat-container">
+    <!-- 헤더 -->
+    <div class="chat-header">
+        <a href="{% url 'buddy:index' %}" class="back-btn">‹</a>
+        <div class="header-info">
+            <h2>{{ title }}</h2>
+            <span>{{ pet.name }} (Lv.{{ pet.level }})와 대화 중</span>
+        </div>
+    </div>
+
+    <!-- 채팅창 본문 -->
+    <div class="chat-body" id="chat-scroller">
+        
+        <div class="chat-row" id="typing-row">
+            <div class="pet-avatar">🐕</div>
+            <div class="bubble-container">
+                <span class="sender-tag">{{ pet.name }}</span>
+                <div class="typing-dots">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-row" id="real-message" style="display: none;">
+            <div class="pet-avatar">🐕</div>
+            <div class="bubble-container">
+                <span class="sender-tag">{{ pet.name }}</span>
+                <div class="chat-bubble" id="typed-output"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 원본 데이터 (JS용) -->
+    <div id="source-data" style="display: none;">{{ response }}</div>
+
+    <!-- 하단 영역 -->
+    <div class="chat-footer" id="chat-footer" style="opacity: 0; transition: opacity 0.5s;">
+        <a href="{% url 'buddy:index' %}" class="confirm-btn">
+            💖 고마워, {{ pet.name }}!
+        </a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const scroller = document.getElementById('chat-scroller');
+        const typingRow = document.getElementById('typing-row');
+        const messageRow = document.getElementById('real-message');
+        const output = document.getElementById('typed-output');
+        const source = document.getElementById('source-data').innerText;
+        const footer = document.getElementById('chat-footer');
+
+        // 1. 타이핑 중인 느낌을 주기 위해 1.2초 대기
+        setTimeout(() => {
+            typingRow.style.display = 'none';
+            messageRow.style.display = 'flex';
+            
+            // 2. 한 글자씩 나타나는 효과
+            let i = 0;
+            const speed = 30; // 글자당 속도
+            
+            function type() {
+                if (i < source.length) {
+                    output.innerHTML += source.charAt(i);
+                    i++;
+                    
+                    // 글자가 늘어날 때마다 스크롤 아래로
+                    scroller.scrollTop = scroller.scrollHeight;
+                    setTimeout(type, speed);
+                } else {
+                    // 완료 후 버튼 노출
+                    footer.style.opacity = '1';
+                }
+            }
+            
+            type();
+        }, 1200);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Purple Finance{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #7C3AED; /* Toss Style Royal Purple */
+      --color-primary-hover: #6D28D9;
+      --color-primary-light: #EDE9FE;
+      --color-bg: #F3F4F6;
+      --color-bg-card: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-muted: #6B7280;
+      --color-border: #E5E7EB;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --radius-lg: 1.25rem; /* Toss-like rounded corners */
+      --radius-md: 0.75rem;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      margin: 0;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.5;
+    }
+
+    .app-wrap { min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: var(--color-bg-card);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      text-decoration: none;
+      letter-spacing: -0.05em;
+    }
+
+    nav.main-nav { display: flex; gap: 2rem; margin-left: 3rem; flex: 1; }
+    nav.main-nav a {
+      text-decoration: none;
+      color: var(--color-text);
+      font-weight: 500;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    nav.main-nav a:hover { color: var(--color-primary); }
+
+    .user-nav { display: flex; align-items: center; gap: 1rem; }
+    .user-nav a { text-decoration: none; color: var(--color-text-muted); font-size: 0.9rem; }
+    .user-nav .btn-login {
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      padding: 0.5rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--color-border);
+      transition: var(--transition);
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      border: none;
+    }
+    .btn-primary { background: var(--color-primary); color: #fff; }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-bg); color: var(--color-text); }
+
+    .badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    .messages { list-style: none; padding: 0; margin-bottom: 1.5rem; }
+    .messages li {
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    .messages li.success { background: #DCFCE7; color: #166534; }
+    .messages li.error { background: #FEE2E2; color: #991B1B; }
+
+    /* Forms */
+    input[type="text"], input[type="password"], input[type="email"], textarea, select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background-color: var(--color-bg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    input:focus { outline: none; border-color: var(--color-primary); background-color: #fff; box-shadow: 0 0 0 4px var(--color-primary-light); }
+
+    .profile-img-nav { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-primary-light); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-wrap">
+    <header>
+      <div class="header-inner">
+        <a href="{% url 'community:asset_list' %}" class="logo">Purple Finance</a>
+        
+        <nav class="main-nav">
+          <a href="{% url 'etf:index' %}">ETF 검색</a>
+          <a href="{% url 'portfolio:index' %}">투자자 포트폴리오</a>
+          <a href="{% url 'quiz:index' %}">금융 퀴즈 퀘스트</a>
+          <a href="{% url 'buddy:index' %}">나의 메이트</a>
+        </nav>
+
+        <nav class="user-nav">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' user.username %}" style="display: flex; align-items: center; gap: 0.75rem; background: var(--color-bg); padding: 0.4rem 1rem; border-radius: 2rem; transition: var(--transition);">
+              <div style="text-align: right; line-height: 1.2;">
+                <div style="font-size: 0.7rem; font-weight: 700; color: var(--color-primary);">{{ user.level }}</div>
+                <div style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ user.points }} P</div>
+              </div>
+              {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" class="profile-img-nav" style="margin-right: 0;">
+              {% else %}
+                <div style="width: 32px; height: 32px; background: var(--color-primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; color: var(--color-primary);">P</div>
+              {% endif %}
+            </a>
+            <form action="{% url 'accounts:logout' %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" style="background:none; border:none; color:var(--color-text-muted); cursor:pointer; font-size: 0.85rem; margin-left: 0.5rem;">로그아웃</button>
+            </form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn-login">로그인</a>
+            <a href="{% url 'accounts:signup' %}" style="font-weight: 600; color: var(--color-primary);">회원가입</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      
+      {% block content %}
+      {% endblock content %}
+    </main>
+  </div>
+</body>
+</html>

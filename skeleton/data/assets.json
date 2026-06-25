@@ -1,0 +1,44 @@
+[
+  {
+    "id": "finance-general",
+    "name": "일반 금융",
+    "category": "일반",
+    "description": "금융 생활 전반의 기초 개념, 경제 뉴스 해석, 소비와 저축 습관, 금융 의사결정에 대해 이야기하는 게시판입니다.",
+    "risk_level": "기초"
+  },
+  {
+    "id": "securities",
+    "name": "증권",
+    "category": "증권",
+    "description": "주식, ETF, 펀드, 시장 지표, 공시와 투자 판단처럼 증권 투자에 필요한 지식과 의견을 나누는 게시판입니다.",
+    "risk_level": "중상"
+  },
+  {
+    "id": "bonds",
+    "name": "채권",
+    "category": "채권",
+    "description": "국채와 회사채, 금리 변화, 채권 가격, 듀레이션, 안정형 투자 전략을 다루는 게시판입니다.",
+    "risk_level": "중하"
+  },
+  {
+    "id": "deposit-saving",
+    "name": "예금/적금",
+    "category": "예금/적금",
+    "description": "예금과 적금 상품 비교, 금리, 만기, 우대 조건, 저축 계획을 함께 살펴보는 게시판입니다.",
+    "risk_level": "낮음"
+  },
+  {
+    "id": "insurance",
+    "name": "보험",
+    "category": "보험",
+    "description": "보장성 보험, 저축성 보험, 보험료, 약관, 위험 관리와 관련된 학습과 경험을 나누는 게시판입니다.",
+    "risk_level": "중"
+  },
+  {
+    "id": "real-estate",
+    "name": "부동산",
+    "category": "부동산",
+    "description": "주택, 전월세, 대출, 금리, 부동산 시장 흐름과 관련 금융 지식을 다루는 게시판입니다.",
+    "risk_level": "중상"
+  }
+]

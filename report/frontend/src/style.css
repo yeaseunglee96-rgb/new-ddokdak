@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  background-color: #f8fafc;
+  /* 한글은 기본적으로 글자 단위로 줄바꿈이 허용돼서 "좋아요"가 "좋아/요"처럼 끊겨 보인다.
+     단어(공백) 단위로만 줄바꿈하도록 전역으로 고정한다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

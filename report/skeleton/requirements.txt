@@ -1,0 +1,15 @@
+asgiref==3.11.1
+Django==6.0.6
+djangorestframework==3.17.1
+sqlparse==0.5.5
+tzdata==2026.2
+
+# fetch_video_segments 커맨드 (재생목록 영상 자막 -> 개념별 타임라인 매칭) 용
+certifi==2026.6.17
+charset-normalizer==3.4.7
+defusedxml==0.7.1
+idna==3.18
+requests==2.34.2
+urllib3==2.7.0
+youtube-transcript-api==1.2.4
+yt-dlp==2026.6.9

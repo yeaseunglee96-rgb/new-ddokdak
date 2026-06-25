@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}나의 금융 메이트 | Purple Finance{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --yard-green: #94d352;
+        --yard-green-dark: #7cb342;
+        --fence-color: #8d6e63;
+    }
+
+    /* 마당 환경 */
+    #pet-world {
+        position: relative;
+        height: 500px;
+        background: linear-gradient(to bottom, #81d4fa 0%, #e1f5fe 40%, var(--yard-green) 40%, var(--yard-green-dark) 100%);
+        border-radius: 2.5rem;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        border: 4px solid white;
+    }
+
+    /* 펫 본체 컨테이너 */
+    #pet-master {
+        position: absolute;
+        width: 200px; /* 다시 조금 키움 */
+        height: 200px;
+        cursor: pointer;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        user-select: none;
+        transition: left 2.5s linear, top 2.5s linear;
+    }
+
+    /* 스프라이트 컨테이너 */
+    #pet-sprite {
+        width: 200px;
+        height: 200px;
+        background-repeat: no-repeat;
+        background-position: center bottom;
+        background-size: contain; /* 단일 이미지일 경우 contain */
+        image-rendering: auto;
+        z-index: 2;
+    }
+
+    /* 애니메이션 효과 */
+    @keyframes real-walk {
+        0% { transform: translateY(0) rotate(-3deg); }
+        50% { transform: translateY(-12px) rotate(3deg); }
+        100% { transform: translateY(0) rotate(-3deg); }
+    }
+    .walking-anim { animation: real-walk 0.6s infinite ease-in-out; }
+
+    @keyframes pet-joy {
+        0%, 100% { transform: scale(1) translateY(0); }
+        50% { transform: scale(1.15) translateY(-40px); }
+    }
+    .joy-anim { animation: pet-joy 0.5s infinite ease-out; }
+
+    .pet-item-overlay {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        font-size: 2rem;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    /* 상태창 (경험치 & 애정도) */
+    .status-panel {
+        position: absolute;
+        top: 25px;
+        left: 25px;
+        background: rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(12px);
+        padding: 15px 20px;
+        border-radius: 1.5rem;
+        z-index: 20;
+        border: 1px solid rgba(255,255,255,0.5);
+        min-width: 220px;
+    }
+
+    .bar-container { width: 100%; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; margin: 4px 0 10px 0; overflow: hidden; }
+    .exp-bar { height: 100%; background: #2196f3; transition: width 0.5s; }
+    .love-bar { height: 100%; background: #ff4081; transition: width 0.5s; }
+
+    /* 상호작용 버튼 */
+    .interaction-menu {
+        position: absolute;
+        bottom: 25px;
+        left: 25px;
+        display: flex;
+        gap: 10px;
+        z-index: 20;
+    }
+    .int-btn {
+        background: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 1rem;
+        font-weight: 800;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: #333;
+    }
+    .int-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+
+    /* 메뉴 버튼 잠금 스타일 */
+    .locked { opacity: 0.6; filter: grayscale(1); cursor: not-allowed !important; pointer-events: none; position: relative; }
+    .lock-badge { position: absolute; top: 10px; right: 10px; font-size: 1.2rem; }
+</style>
+
+<div style="max-width: 950px; margin: 0 auto;">
+    {% if not pet %}
+    <!-- 입양 화면 -->
+    <div class="card" style="text-align: center; padding: 5rem 2rem;">
+        <div style="font-size: 6rem; margin-bottom: 2rem;">🐶</div>
+        <h2 style="font-size: 2.5rem; font-weight: 900;">금융 파트너를 입양하세요</h2>
+        <form action="{% url 'buddy:adopt' %}" method="POST" style="max-width: 400px; margin: 3rem auto;">
+            {% csrf_token %}
+            <input type="text" name="pet_name" placeholder="이름을 입력하세요" required class="form-control" style="height: 4rem; text-align: center;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 4rem; margin-top: 1rem;">100P로 시작하기</button>
+        </form>
+    </div>
+    {% else %}
+    
+    <div id="pet-world">
+        <!-- 상태 패널 -->
+        <div class="status-panel">
+            <div style="font-weight: 900; font-size: 1.2rem; margin-bottom: 5px;">{{ pet.name }} <span style="color: #2196f3;">Lv.{{ pet.level }}</span></div>
+            
+            <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.7;">성장 경험치 ({{ pet.exp }}/{{ max_exp }})</div>
+            <div class="bar-container"><div class="exp-bar" style="width: {% widthratio pet.exp max_exp 100 %}%"></div></div>
+            
+            <div style="font-size: 0.8rem; font-weight: 700; opacity: 0.7;">반려견 애정도 ({{ pet.affection }})</div>
+            <div class="bar-container"><div class="love-bar" style="width: {{ pet.affection|default:0 }}%;"></div></div>
+
+            <div style="font-size: 0.8rem; font-weight: 700; color: #6d4c41; margin-top: 5px;">
+                🧸 보유 장난감: <span style="color: #f57f17; font-weight: 900;">{{ pet.toys_count }}개</span>
+                <br><span style="font-size: 0.7rem; opacity: 0.6;">(오늘 획득: {{ pet.toys_earned_today }}/2)</span>
+            </div>
+        </div>
+
+        <!-- 상호작용 메뉴 -->
+        <div class="interaction-menu">
+            <a href="{% url 'buddy:interact' 'feed' %}" class="int-btn">🍖 먹이주기 (20P)</a>
+            <a href="{% url 'buddy:interact' 'play' %}" class="int-btn {% if pet.toys_count == 0 %}locked{% endif %}">
+                🧶 놀아주기 {% if pet.toys_count > 0 %}(1개 소모){% endif %}
+            </a>
+        </div>
+
+        <!-- 펫 마스터 -->
+        <div id="pet-master">
+            <div id="pet-sprite" style="background-image: url('{% static 'buddy/image/Sprite_basic.png' %}');"></div>
+            {% if equipped_id %}
+                {% if equipped_id != 'bow' and equipped_id != 'jacket' %}
+                    <div class="pet-item-overlay">
+                        {{ equipped_icon }}
+                    </div>
+                {% endif %}
+            {% endif %}
+            <div style="position: absolute; bottom: 0; width: 140px; height: 25px; background: rgba(0,0,0,0.1); border-radius: 50%; z-index: 1;"></div>
+        </div>
+    </div>
+
+    <!-- 메뉴 버튼 (레벨 제한 적용) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- 뉴스: 레벨 1 이상 -->
+        <a href="{% url 'buddy:talk' 'news' %}" class="card" style="text-decoration: none; padding: 2rem; border-radius: 2rem; text-align: center;">
+            <div style="font-size: 3rem;">📰</div>
+            <h3 style="margin-top: 1rem; font-weight: 800;">금융 뉴스 브리핑</h3>
+            <p style="font-size: 0.85rem; opacity: 0.7;">매일 새로운 소식 (Lv.1)</p>
+        </a>
+
+        <!-- 추천: 레벨 2 이상 -->
+        <a href="{% url 'buddy:talk' 'stock' %}" class="card {% if pet.level < 2 %}locked{% endif %}" style="text-decoration: none; padding: 2rem; border-radius: 2rem; text-align: center;">
+            {% if pet.level < 2 %}<span class="lock-badge">🔒</span>{% endif %}
+            <div style="font-size: 3rem;">📈</div>
+            <h3 style="margin-top: 1rem; font-weight: 800;">인공지능 종목 추천</h3>
+            <p style="font-size: 0.85rem; opacity: 0.7;">멍설턴트의 제안 (Lv.2)</p>
+        </a>
+
+        <!-- 상세 리포트: 레벨 3 이상 -->
+        <a href="{% url 'buddy:talk' 'stock' %}" class="card {% if pet.level < 3 %}locked{% endif %}" style="text-decoration: none; padding: 2rem; border-radius: 2rem; text-align: center; background: #fff8e1;">
+            {% if pet.level < 3 %}<span class="lock-badge">🔒</span>{% endif %}
+            <div style="font-size: 3rem;">🔥</div>
+            <h3 style="margin-top: 1rem; font-weight: 800;">상세 종목 분석</h3>
+            <p style="font-size: 0.85rem; opacity: 0.7;">전문가급 리포트 (Lv.3)</p>
+        </a>
+    </div>
+
+    <!-- 상점 버튼 -->
+    <a href="{% url 'buddy:shop' %}" class="card" style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 2rem; background: #FFF7ED; border: 2px solid #FED7AA; border-radius: 2rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="font-size: 2.5rem;">👗</div>
+            <div>
+                <h3 style="margin: 0; color: #9A3412; font-weight: 800;">멍멍 상점 가기</h3>
+                <p style="margin: 0; color: #C2410C; font-size: 0.9rem;">옷과 신발로 강아지를 꾸며주세요.</p>
+            </div>
+        </div>
+        <div style="font-size: 1.5rem; color: #F97316;">→</div>
+    </a>
+
+    <script>
+        const pet = document.getElementById('pet-master');
+        const world = document.getElementById('pet-world');
+        const petSprite = document.getElementById('pet-sprite');
+        const equippedId = "{{ equipped_id|default:'' }}";
+
+        let currentX = 300;
+        let currentY = 250;
+        let isBusy = false;
+        let animationInterval;
+
+        const sprites = {
+            basic: "{% static 'buddy/image/cut_basic.png' %}",
+            happy: [
+                "{% static 'buddy/image/cut_happy1.png' %}",
+                "{% static 'buddy/image/cut_happy2.png' %}",
+                "{% static 'buddy/image/cut_happy3.png' %}"
+            ],
+            bow_basic: "{% static 'buddy/image/cut_bow_basic.png' %}",
+            bow_happy: [
+                "{% static 'buddy/image/cut_bow_happy01.png' %}",
+                "{% static 'buddy/image/cut_bow_happy02.png' %}",
+                "{% static 'buddy/image/cut_bow_happy03.png' %}"
+            ],
+            jacket_basic: "{% static 'buddy/image/cut_jacket_basic.png' %}",
+            jacket_happy: [
+                "{% static 'buddy/image/cut_jacket_happy01.png' %}",
+                "{% static 'buddy/image/cut_jacket_happy02.png' %}",
+                "{% static 'buddy/image/cut_jacket_happy03.png' %}"
+            ],
+            eating: [
+                "{% static 'buddy/image/cut_eating1.png' %}",
+                "{% static 'buddy/image/cut_eating2.png' %}",
+                "{% static 'buddy/image/cut_eating3.png' %}"
+            ],
+            snooze: "{% static 'buddy/image/cut_snooze.png' %}",
+            levelup: "{% static 'buddy/image/cut_levelup.png' %}"
+        };
+
+        function getSpritePath(type, index = 0) {
+            let key = type;
+            if (equippedId === 'bow' && (type === 'basic' || type === 'happy')) {
+                key = 'bow_' + type;
+            } else if (equippedId === 'jacket' && (type === 'basic' || type === 'happy')) {
+                key = 'jacket_' + type;
+            }
+            
+            if (Array.isArray(sprites[key])) {
+                return `url('${sprites[key][index]}')`;
+            }
+            return `url('${sprites[key]}')`;
+        }
+
+        function setSprite(type, index = 0) {
+            petSprite.style.backgroundImage = getSpritePath(type, index);
+        }
+
+        function animateSprite(row, startFrame, endFrame, speed = 100) {
+            clearInterval(animationInterval);
+            let currentFrame = startFrame;
+            animationInterval = setInterval(() => {
+                const col = currentFrame % 11;
+                const r = row;
+                petSprite.style.backgroundPosition = `-${col * 256}px -${r * 256}px`;
+                currentFrame++;
+                if (currentFrame > endFrame) currentFrame = startFrame;
+            }, speed);
+        }
+
+        function animateLoop(type, frameCount, speed = 150) {
+            clearInterval(animationInterval);
+            let index = 0;
+            animationInterval = setInterval(() => {
+                setSprite(type, index);
+                index = (index + 1) % frameCount;
+            }, speed);
+        }
+
+        function updatePetState(state) {
+            petSprite.classList.remove('walking-anim', 'joy-anim');
+            clearInterval(animationInterval);
+            petSprite.style.backgroundPosition = 'center bottom';
+            petSprite.style.backgroundSize = 'contain';
+
+            if (state === 'walking') {
+                petSprite.classList.add('walking-anim');
+                setSprite('basic');
+            } else if (state === 'idle') {
+                setSprite('basic');
+            } else if (state === 'sitting') {
+                setSprite('snooze');
+            } else if (state === 'happy') {
+                petSprite.classList.add('joy-anim');
+                animateLoop('happy', 3, 150);
+            } else if (state === 'eating') {
+                animateLoop('eating', 3, 200);
+            } else if (state === 'levelup') {
+                petSprite.classList.add('joy-anim');
+                setSprite('levelup');
+            }
+        }
+        
+        function randomMove() {
+            if (isBusy) return;
+
+            const action = Math.random();
+            
+            if (action < 0.6) { // 60% 확률로 걷기
+                const maxX = world.clientWidth - 200;
+                const maxY = world.clientHeight - 200;
+                const nextX = Math.random() * maxX;
+                const nextY = Math.random() * (maxY - 150) + 150;
+
+                updatePetState('walking');
+                
+                if (nextX < currentX) petSprite.style.transform = 'scaleX(-1)';
+                else petSprite.style.transform = 'scaleX(1)';
+
+                pet.style.left = nextX + 'px';
+                pet.style.top = nextY + 'px';
+                
+                currentX = nextX;
+                currentY = nextY;
+
+                setTimeout(() => {
+                    if (!isBusy) updatePetState('idle');
+                }, 2500);
+
+            } else { // 40% 확률로 휴식
+                updatePetState('sitting');
+            }
+        }
+
+        // 초기화
+        pet.style.left = currentX + 'px';
+        pet.style.top = currentY + 'px';
+        updatePetState('idle');
+
+        // 메시지 체크하여 애니메이션 트리거
+        document.addEventListener('DOMContentLoaded', () => {
+            const messages = document.querySelectorAll('.messages li');
+            messages.forEach(msg => {
+                if (msg.innerText.includes('맛있게 먹었다')) {
+                    isBusy = true;
+                    updatePetState('eating');
+                    setTimeout(() => { isBusy = false; updatePetState('idle'); }, 4000);
+                } else if (msg.innerText.includes('즐겁게 놀았다')) {
+                    isBusy = true;
+                    updatePetState('happy');
+                    setTimeout(() => { isBusy = false; updatePetState('idle'); }, 4000);
+                } else if (msg.innerText.includes('레벨이')) {
+                    isBusy = true;
+                    updatePetState('levelup');
+                    setTimeout(() => { isBusy = false; updatePetState('idle'); }, 6000);
+                }
+            });
+        });
+
+        setInterval(randomMove, 4000);
+
+        pet.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (isBusy) return;
+            isBusy = true;
+            updatePetState('happy');
+
+            for(let i=0; i<5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.style.position = 'absolute';
+                    heart.style.left = (pet.offsetLeft + 50 + Math.random()*100) + 'px';
+                    heart.style.top = (pet.offsetTop + Math.random()*50) + 'px';
+                    heart.style.fontSize = '2rem';
+                    heart.innerText = '❤️';
+                    heart.style.transition = 'all 1s';
+                    heart.style.pointerEvents = 'none';
+                    heart.style.zIndex = '100';
+                    world.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.style.transform = 'translateY(-100px)';
+                        heart.style.opacity = '0';
+                    }, 10);
+                    setTimeout(() => heart.remove(), 1000);
+                }, i * 150);
+            }
+
+            setTimeout(() => {
+                isBusy = false;
+                updatePetState('idle');
+            }, 3000);
+        });
+    </script>
+    {% endif %}
+</div>
+{% endblock %}

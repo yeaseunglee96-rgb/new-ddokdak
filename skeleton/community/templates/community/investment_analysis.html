@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}투자 성향 분석 | {{ person.nickname }}{% endblock %}
+{% block content %}
+<p class="breadcrumb">
+  <a href="{% url 'accounts:profile' person.username %}">프로필</a> &gt; 투자 성향 분석
+</p>
+<h1 class="page-title">투자 성향 분석 (LLM)</h1>
+<p class="text-muted">{{ person.nickname }}님이 작성한 {{ post_count }}개의 게시글을 바탕으로 AI가 분석한 결과입니다.</p>
+
+<div class="card-item mt-2" style="background: #fdfbf7; border-left: 4px solid var(--color-primary);">
+  <p style="white-space: pre-wrap; font-size: 1.1rem; color: #334155;">{{ analysis_result }}</p>
+</div>
+
+<div class="mt-2">
+  <a href="{% url 'accounts:profile' person.username %}" class="btn btn-secondary">프로필로 돌아가기</a>
+</div>
+{% endblock %}

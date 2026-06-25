@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* dark: 유틸리티 — .dark 클래스가 조상에 있을 때 적용 */
+@variant dark (&:where(.dark, .dark *));
+
+/* ── 전역 반응형 기본값 ── */
+/* 한국어 자연스러운 줄바꿈 */
+body { word-break: keep-all; overflow-wrap: break-word; }
+/* 이메일/URL처럼 긴 단어는 강제 줄바꿈 */
+.break-all-safe { word-break: break-all; }
+
+/* 스크롤바 숨기기 유틸 */
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+@theme {
+  --color-primary: #7F77DD;
+  --color-primary-dark: #3C3489;
+  --color-primary-pale: #CECBF6;
+  --color-primary-light: #EEEDFE;
+  --color-secondary: #85B7EB;
+  --color-secondary-light: #E6F1FB;
+  --color-border-brand: #AFA9EC;
+
+  --color-text-primary: #333D4B;
+  --color-text-secondary: #6B7684;
+}
+
+/* ═══════════════════ DARK MODE ═══════════════════
+   CSS 클래스 스코프 오버라이드 방식.
+   모든 컴포넌트에 dark: 를 일일이 추가하지 않아도
+   .dark 하위의 글자·배경이 자동으로 보정됩니다.
+   ================================================ */
+
+/* 루트 배경 */
+html.dark { background-color: #0d1117; }
+
+/* ── 텍스트 색상 보정 ── */
+/* Tailwind text-gray-* 유틸리티를 다크에서 밝게 역전 */
+.dark .text-gray-900 { color: #f0f4ff !important; }
+.dark .text-gray-800 { color: #dce3f5 !important; }
+.dark .text-gray-700 { color: #c4ceec !important; }
+.dark .text-gray-600 { color: #a0aec8 !important; }
+.dark .text-gray-500 { color: #8090b0 !important; }
+.dark .text-gray-400 { color: #5a6888 !important; }
+
+/* 자주 쓰이는 인라인 hex 텍스트 색 */
+.dark [class*="text-[#333"] { color: #f0f4ff !important; }
+.dark [class*="text-[#191"] { color: #f0f4ff !important; }
+.dark [class*="text-[#4e5"] { color: #c4ceec !important; }
+.dark [class*="text-[#6b7"] { color: #a0aec8 !important; }
+.dark [class*="text-[#8b9"] { color: #8090b0 !important; }
+.dark [class*="text-[#b0b"] { color: #8090b0 !important; }
+
+/* 제목 요소 */
+.dark h1, .dark h2, .dark h3, .dark h4 { color: #f0f4ff; }
+
+/* ── 배경 색상 보정 ── */
+.dark .bg-white { background-color: #161b26 !important; }
+.dark .bg-gray-50 { background-color: #0d1117 !important; }
+.dark .bg-gray-100 { background-color: #1e2536 !important; }
+.dark .bg-gray-200 { background-color: #29304a !important; }
+
+/* primary / secondary 연한 배경 — 다크에서 반투명으로 */
+.dark .bg-primary-light { background-color: rgba(127, 119, 221, 0.15) !important; }
+.dark .bg-secondary-light { background-color: rgba(133, 183, 235, 0.12) !important; }
+.dark [class*="bg-primary-pale"] { background-color: rgba(127, 119, 221, 0.12) !important; }
+.dark [class*="bg-\[#F3F1FE\]"] { background-color: rgba(127, 119, 221, 0.1) !important; }
+.dark [class*="bg-\[#EAF4FC\]"] { background-color: rgba(59, 130, 246, 0.1) !important; }
+.dark [class*="bg-\[#FFF3E0\]"] { background-color: rgba(251, 146, 60, 0.1) !important; }
+.dark [class*="bg-\[#FFF8E1\]"] { background-color: rgba(234, 179, 8, 0.1) !important; }
+
+/* 반투명 백색 배경 (glassmorphism 처리) */
+.dark [class*="bg-white\/80"],
+.dark [class*="bg-white\/70"],
+.dark [class*="bg-white\/95"],
+.dark [class*="bg-white\/90"] {
+  background-color: rgba(13, 17, 23, 0.85) !important;
+}
+
+/* amber / emerald / red 계열 뱃지 — 다크에서 반투명 */
+.dark .bg-amber-50   { background-color: rgba(251, 191, 36, 0.1) !important; }
+.dark .bg-amber-100  { background-color: rgba(251, 191, 36, 0.15) !important; }
+.dark .bg-emerald-50 { background-color: rgba(52, 211, 153, 0.1) !important; }
+.dark .bg-red-50     { background-color: rgba(239, 68, 68, 0.1) !important; }
+.dark .bg-blue-50    { background-color: rgba(59, 130, 246, 0.1) !important; }
+
+/* gradient 배경 */
+.dark .from-\[\#F3F1FE\] { --tw-gradient-from: #1a1830 !important; }
+.dark .to-\[\#EAF4FC\]   { --tw-gradient-to:   #0f1c2e !important; }
+.dark .via-white          { --tw-gradient-via:  #0f1117 !important; }
+.dark .from-\[\#f3f1fe\] { --tw-gradient-from: #1a1830 !important; }
+
+/* 테두리 */
+.dark .border-gray-100 { border-color: rgba(255, 255, 255, 0.08) !important; }
+.dark .border-gray-200 { border-color: rgba(255, 255, 255, 0.12) !important; }
+.dark .border-gray-50  { border-color: rgba(255, 255, 255, 0.05) !important; }
+
+/* text-gray-950 (Tailwind 기본값, 별도 정의 없는 경우) */
+.dark .text-gray-950 { color: #f0f4ff !important; }
+
+/* compact post list (AssetListView deep children) */
+.dark .compact-row { color: #e2e8f0 !important; }
+.dark .compact-title { color: #e2e8f0 !important; }
+.dark .compact-category { color: #c4b8ff !important; }
+
+/* input / textarea / select */
+.dark input:not([type="radio"]):not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.dark textarea,
+.dark select {
+  background-color: #1e2536 !important;
+  color: #f0f4ff !important;
+  border-color: #29304a !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder { color: #5a6888 !important; }
+
+/* toss-btn-secondary 다크 */
+.dark .toss-btn-secondary {
+  background-color: rgba(127, 119, 221, 0.18) !important;
+  color: #c4b8ff !important;
+}
+
+@layer components {
+  .brand-wm {
+    @apply text-[54px] font-medium text-[#534AB7] leading-none tracking-tight;
+  }
+  .brand-sub {
+    @apply text-[15px] text-[#7F77DD] font-medium;
+  }
+  .brand-tag {
+    @apply text-[12px] text-[#888780] font-normal;
+  }
+
+  .toss-card {
+    @apply bg-white p-6 rounded-[1.5rem] shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-300 border border-[#AFA9EC]/20;
+  }
+  .toss-card:hover {
+    @apply shadow-[0_12px_24px_rgba(127,119,221,0.1)];
+  }
+  .toss-btn-primary {
+    @apply bg-[#7F77DD] text-white font-bold py-4 px-6 rounded-2xl transition-all duration-200 active:scale-95 disabled:opacity-50 shadow-lg shadow-[#7F77DD]/20;
+  }
+  .toss-btn-secondary {
+    @apply bg-[#E6F1FB] text-[#185FA5] font-bold py-4 px-6 rounded-2xl transition-all duration-200 active:scale-95;
+  }
+}
+
+/* ── page-banner (hero-grid 스타일 통일 컴포넌트) ── */
+.page-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 2rem 2.5rem;
+  background: linear-gradient(135deg, #ddd6fe 0%, #ede9fe 40%, #c7d2fe 70%, #bfdbfe 100%);
+  margin-bottom: 0.75rem;
+}
+.page-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(127,119,221,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127,119,221,0.07) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+  pointer-events: none;
+}
+.dark .page-banner {
+  background: linear-gradient(135deg, rgba(127,119,221,0.10) 0%, #0d1117 55%);
+  border: 1px solid rgba(127,119,221,0.18);
+}
+.dark .page-banner::before {
+  background-image:
+    linear-gradient(rgba(127,119,221,0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127,119,221,0.09) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 40%, transparent 100%);
+}
+/* banner 내부 콘텐츠 z-index */
+.page-banner > * { position: relative; z-index: 1; }
+/* banner 내 텍스트 색상 */
+.page-banner h1, .page-banner h2 { color: #1e1b4b !important; }
+.page-banner p:not([class*="text-"]) { color: #4c4476; }
+.dark .page-banner h1, .dark .page-banner h2 { color: #f0f4ff !important; }
+.dark .page-banner p:not([class*="text-"]) { color: #94a3b8; }
+
+/* toss-card 다크 (layer 외부에서 재정의하여 우선순위 확보) */
+.dark .toss-card {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5) !important;
+}
+.dark .toss-card:hover {
+  box-shadow: 0 8px 24px rgba(127, 119, 221, 0.18) !important;
+}

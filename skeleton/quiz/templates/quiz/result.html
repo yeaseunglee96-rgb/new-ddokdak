@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}퀴즈 결과 | Purple Finance{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto; text-align: center;">
+  {% if is_correct %}
+    <h2 style="color: #059669; font-size: 2rem; margin-bottom: 1rem;">🎉 정답입니다!</h2>
+    <p style="font-size: 1.1rem; margin-bottom: 2rem;">축하합니다! 10포인트를 획득했습니다.</p>
+  {% else %}
+    <h2 style="color: #DC2626; font-size: 2rem; margin-bottom: 1rem;">😥 아쉽네요...</h2>
+    <p style="font-size: 1.1rem; margin-bottom: 2rem;">틀렸습니다. 하지만 지식은 늘었을 거예요!</p>
+  {% endif %}
+
+  <div style="background: var(--color-bg); padding: 2rem; border-radius: var(--radius-lg); text-align: left; margin-bottom: 2.5rem;">
+    <h4 style="margin-top: 0; color: var(--color-primary);">💡 해설</h4>
+    <p style="line-height: 1.7; color: var(--color-text); margin-bottom: 0;">{{ explanation }}</p>
+  </div>
+
+  <div style="display: flex; gap: 1rem; justify-content: center;">
+    <a href="{% url 'quiz:index' %}" class="btn btn-primary">다음 문제 풀기</a>
+    <a href="{% url 'accounts:profile' user.username %}" class="btn btn-secondary">내 포인트 확인</a>
+  </div>
+</div>
+{% endblock %}

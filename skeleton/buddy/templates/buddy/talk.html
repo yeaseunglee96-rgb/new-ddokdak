@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}메이트와의 대화 | Purple Finance{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{% url 'buddy:index' %}" class="text-muted" style="text-decoration: none;">← 뒤로가기</a>
+    </div>
+
+    <div class="card" style="padding: 2.5rem;">
+        <h2 style="margin-top: 0; margin-bottom: 2rem; font-size: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+            {{ title }}
+        </h2>
+
+        <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+            <div style="font-size: 3.5rem; background: var(--color-bg); padding: 1rem; border-radius: 50%; min-width: 100px; text-align: center;">🐕</div>
+            <div style="flex: 1; background: var(--color-bg); padding: 1.5rem; border-radius: 0 1.5rem 1.5rem 1.5rem; position: relative; line-height: 1.8;">
+                <div style="font-weight: 800; color: var(--color-primary); margin-bottom: 0.5rem;">{{ pet.name }}</div>
+                <div style="white-space: pre-wrap; color: var(--color-text); font-size: 1.05rem;">{{ response }}</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; text-align: center;">
+            <a href="{% url 'buddy:index' %}" class="btn btn-primary" style="padding: 0.8rem 3rem;">멍멍! 고마워!</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

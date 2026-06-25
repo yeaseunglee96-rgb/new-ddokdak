@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}금융 퀴즈 퀘스트 | Purple Finance{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+  <h2 style="color: var(--color-primary); margin-bottom: 0.5rem;">금융 퀴즈 퀘스트</h2>
+  <p class="text-muted">문제를 맞추고 10포인트를 획득하세요!</p>
+  <hr style="border: 0; border-top: 1px solid var(--color-border); margin: 1.5rem 0;">
+
+  <h3 style="margin-bottom: 2rem; font-size: 1.25rem;">Q. {{ quiz.question }}</h3>
+
+  <form action="{% url 'quiz:check_answer' %}" method="POST">
+    {% csrf_token %}
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      {% for option in quiz.options %}
+        <label class="card" style="padding: 1rem 1.5rem; cursor: pointer; display: flex; align-items: center; gap: 1rem; border-radius: var(--radius-md);">
+          <input type="radio" name="answer" value="{{ forloop.counter0 }}" required style="width: auto;">
+          <span>{{ option }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    
+    <div style="margin-top: 2.5rem; display: flex; justify-content: flex-end;">
+      <button type="submit" class="btn btn-primary" style="padding: 0.8rem 2.5rem;">제출하기</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

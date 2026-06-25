@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}거인들의 포트폴리오 | Purple Finance{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .investor-grid { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; align-items: start; }
+    
+    .sidebar-scroll { 
+        max-height: 80vh; 
+        overflow-y: auto; 
+        padding-right: 0.5rem;
+    }
+    /* 스크롤바 스타일링 */
+    .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 10px; }
+
+    .investor-item { padding: 1.25rem; border-radius: var(--radius-md); transition: var(--transition); cursor: pointer; text-decoration: none; color: inherit; display: block; margin-bottom: 0.75rem; border: 1px solid var(--color-border); background: #fff; }
+    .investor-item:hover, .investor-item.active { border-color: var(--color-primary); background-color: var(--color-primary-light); transform: translateX(4px); }
+    .investor-item.active h4 { color: var(--color-primary); }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    th { text-align: left; padding: 1rem; color: var(--color-text-muted); font-size: 0.85rem; border-bottom: 1px solid var(--color-border); }
+    td { padding: 1.25rem 1rem; border-bottom: 1px solid var(--color-bg); font-size: 0.95rem; }
+    .symbol-badge { background: var(--color-bg); padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.8rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 3rem;">
+    <h1 class="page-title">거인들의 포트폴리오</h1>
+    <p class="text-muted">세계적인 투자 거물 10인의 최신 포트폴리오 비중을 실시간으로 확인하세요.</p>
+</div>
+
+<div class="investor-grid">
+    <!-- 왼쪽: 투자자 목록 (스크롤 가능) -->
+    <aside class="sidebar-scroll">
+        {% for inv in investors %}
+            <a href="?cik={{ inv.cik }}" class="investor-item {% if selected_cik == inv.cik %}active{% endif %}">
+                <h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">{{ inv.name }}</h4>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--color-text-muted); line-height: 1.4;">{{ inv.desc }}</p>
+            </a>
+        {% endfor %}
+    </aside>
+
+    <!-- 오른쪽: 상세 내용 -->
+    <section>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; border-bottom: 1px solid var(--color-bg); padding-bottom: 1.5rem;">
+                <h3 style="margin: 0; font-size: 1.4rem;">{{ selected_investor_name }}의 TOP 10 보유 종목</h3>
+                <span class="badge" style="font-size: 0.9rem;">최신 공시 데이터</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 3rem;">
+                <!-- 차트 영역 (상단 배치로 변경하여 가독성 증대) -->
+                <div style="width: 100%; display: flex; justify-content: center; background: #fafafa; padding: 2rem; border-radius: var(--radius-lg);">
+                    <div style="max-width: 500px; width: 100%;">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 테이블 영역 -->
+                <div style="width: 100%;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>순위</th>
+                                <th>티커</th>
+                                <th>평가액 (USD)</th>
+                                <th>비중</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in portfolio %}
+                            <tr>
+                                <td><span style="font-weight: 800; color: var(--color-primary);">{{ forloop.counter }}</span></td>
+                                <td>
+                                    <a href="{% url 'etf:detail' item.symbol %}" style="text-decoration: none;">
+                                        <span class="symbol-badge" style="cursor: pointer; border: 1px solid var(--color-primary); color: var(--color-primary); background: #fff;">
+                                            {{ item.symbol }}
+                                        </span>
+                                    </a>
+                                </td>
+                                <td>${{ item.value|floatformat:0 }}</td>
+                                <td id="percent-{{ forloop.counter0 }}">-</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 4rem;">데이터를 불러올 수 없습니다.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const ctx = document.getElementById('portfolioChart').getContext('2d');
+    const labels = [{% for item in portfolio %}"{{ item.symbol }}",{% endfor %}];
+    const values = [{% for item in portfolio %}{{ item.value }},{% endfor %}];
+    
+    // 전체 평가액 합계 계산
+    const totalValue = values.reduce((a, b) => a + b, 0);
+    
+    // 테이블에 비중(%) 표시
+    values.forEach((val, idx) => {
+        const percent = ((val / totalValue) * 100).toFixed(1);
+        const cell = document.getElementById(`percent-${idx}`);
+        if (cell) cell.innerText = percent + '%';
+    });
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    '#7C3AED', '#6366F1', '#3B82F6', '#2DD4BF', '#10B981',
+                    '#84CC16', '#EAB308', '#F59E0B', '#EF4444', '#EC4899'
+                ],
+                hoverOffset: 15,
+                borderWidth: 4,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { 
+                    display: true, 
+                    position: 'right',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        font: { size: 12, weight: 'bold' }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const percent = ((context.raw / totalValue) * 100).toFixed(1);
+                            return ` ${context.label}: ${percent}%`;
+                        }
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+</script>
+{% endblock %}

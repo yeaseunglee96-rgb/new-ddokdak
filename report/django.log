@@ -1,0 +1,233 @@
+Watching for file changes with StatReloader
+Forbidden: /graph/api/
+[25/Jun/2026 14:46:01] "GET /graph/api/ HTTP/1.1" 403 69
+[25/Jun/2026 14:47:04] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 14:47:04] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:47:27] "GET /graph/api/concept/videos/?concept=mac_inflation HTTP/1.1" 200 38
+[25/Jun/2026 14:47:27] "GET /graph/api/concept/history/?concept=mac_inflation HTTP/1.1" 200 1003
+[25/Jun/2026 14:48:56] "GET /graph/api/concept/videos/?concept=mac_inflation HTTP/1.1" 200 38
+[25/Jun/2026 14:48:56] "GET /graph/api/concept/history/?concept=mac_inflation HTTP/1.1" 200 1003
+[25/Jun/2026 14:49:01] "GET /graph/api/concept/history/?concept=mac_inflation HTTP/1.1" 200 1003
+[25/Jun/2026 14:49:01] "GET /graph/api/concept/videos/?concept=mac_inflation HTTP/1.1" 200 38
+[25/Jun/2026 14:49:04] "GET /graph/api/concept/videos/?concept=re_legal HTTP/1.1" 200 208
+[25/Jun/2026 14:49:12] "GET /graph/api/quiz/question/?concept=re_legal HTTP/1.1" 200 771
+[25/Jun/2026 14:49:13] "GET /graph/api/ HTTP/1.1" 200 21578
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:46:01
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:50:32
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+[25/Jun/2026 14:52:04] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:52:09] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 14:52:09] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:52:31] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 919
+[25/Jun/2026 14:54:01] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 919
+[25/Jun/2026 14:54:04] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 919
+[25/Jun/2026 14:54:11] "GET /graph/api/concept/videos/?concept=re_redevelop HTTP/1.1" 200 37
+[25/Jun/2026 14:54:14] "GET /graph/api/concept/videos/?concept=bond_macro HTTP/1.1" 200 35
+[25/Jun/2026 14:54:17] "GET /graph/api/concept/videos/?concept=dep_rate_macro HTTP/1.1" 200 39
+[25/Jun/2026 14:54:18] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 919
+[25/Jun/2026 14:54:20] "GET /graph/api/concept/videos/?concept=dep_digital HTTP/1.1" 200 36
+[25/Jun/2026 14:54:24] "GET /graph/api/concept/videos/?concept=bond_strategy HTTP/1.1" 200 38
+[25/Jun/2026 14:54:27] "GET /graph/api/concept/videos/?concept=re_finance_product HTTP/1.1" 200 209
+[25/Jun/2026 14:55:38] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 14:55:38] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:55:46] "GET /graph/api/concept/videos/?concept=ins_strategy HTTP/1.1" 200 37
+[25/Jun/2026 14:55:55] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 824
+[25/Jun/2026 14:56:39] "GET /graph/api/concept/videos/?concept=mac_basic_term HTTP/1.1" 200 787
+[25/Jun/2026 14:56:39] "GET /graph/api/concept/history/?concept=mac_basic_term HTTP/1.1" 200 1012
+[25/Jun/2026 14:56:49] "GET /graph/api/concept/videos/?concept=mac_household HTTP/1.1" 200 188
+[25/Jun/2026 14:56:49] "GET /graph/api/concept/history/?concept=mac_household HTTP/1.1" 200 1060
+[25/Jun/2026 14:56:57] "GET /graph/api/concept/history/?concept=dep_protection HTTP/1.1" 200 965
+[25/Jun/2026 14:56:57] "GET /graph/api/concept/videos/?concept=dep_protection HTTP/1.1" 200 39
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:51:28
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:56:59
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:57:06
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+[25/Jun/2026 14:57:40] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:57:44] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 14:57:44] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 14:57:51] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 1391
+[25/Jun/2026 14:59:53] "GET /graph/api/concept/videos/?concept=mac_household HTTP/1.1" 200 302
+[25/Jun/2026 14:59:53] "GET /graph/api/concept/history/?concept=mac_household HTTP/1.1" 200 1060
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\taxonomy.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 14:57:14
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\models.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:00:37
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:00:51
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:01:18
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\views.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:01:29
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+[25/Jun/2026 15:04:50] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 15:14:08] "GET /graph/api/concept/history/?concept=pension HTTP/1.1" 200 1027
+[25/Jun/2026 15:14:08] "GET /graph/api/concept/videos/?concept=pension HTTP/1.1" 200 32
+[25/Jun/2026 15:14:11] "GET /graph/api/concept/history/?concept=re_loan_reg HTTP/1.1" 200 1096
+[25/Jun/2026 15:14:11] "GET /graph/api/concept/videos/?concept=re_loan_reg HTTP/1.1" 200 36
+[25/Jun/2026 15:14:12] "GET /graph/api/concept/history/?concept=valuation HTTP/1.1" 200 1096
+[25/Jun/2026 15:14:12] "GET /graph/api/concept/videos/?concept=valuation HTTP/1.1" 200 34
+[25/Jun/2026 15:14:14] "GET /graph/api/concept/videos/?concept=mac_fiscal HTTP/1.1" 200 35
+[25/Jun/2026 15:14:16] "GET /graph/api/concept/videos/?concept=dep_rate_macro HTTP/1.1" 200 39
+[25/Jun/2026 15:50:32] "GET /graph/api/concept/videos/?concept=stock_basics HTTP/1.1" 200 378
+[25/Jun/2026 15:50:32] "GET /graph/api/concept/history/?concept=stock_basics HTTP/1.1" 200 988
+Not Found: /
+[25/Jun/2026 15:50:34] "GET / HTTP/1.1" 404 2466
+Forbidden: /graph/api/concept/videos/
+[25/Jun/2026 15:50:39] "GET /graph/api/concept/videos/?concept=fraud_prevention HTTP/1.1" 403 69
+[25/Jun/2026 15:50:48] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 15:50:48] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 15:50:55] "GET /graph/api/concept/videos/?concept=fraud_prevention HTTP/1.1" 200 999
+[25/Jun/2026 15:51:03] "GET /graph/api/concept/videos/?concept=valuation HTTP/1.1" 200 34
+[25/Jun/2026 15:51:03] "GET /graph/api/concept/history/?concept=valuation HTTP/1.1" 200 1096
+[25/Jun/2026 15:51:06] "GET /graph/api/concept/history/?concept=ins_basics HTTP/1.1" 200 1114
+[25/Jun/2026 15:51:06] "GET /graph/api/concept/videos/?concept=ins_basics HTTP/1.1" 200 194
+[25/Jun/2026 15:51:27] "GET /graph/api/concept/videos/?concept=fraud_prevention HTTP/1.1" 200 999
+[25/Jun/2026 15:51:40] "GET /graph/api/concept/history/?concept=beh_return_calc HTTP/1.1" 200 1031
+[25/Jun/2026 15:51:40] "GET /graph/api/concept/videos/?concept=beh_return_calc HTTP/1.1" 200 814
+[25/Jun/2026 15:51:46] "GET /graph/api/concept/videos/?concept=duration_risk HTTP/1.1" 200 337
+[25/Jun/2026 15:51:46] "GET /graph/api/concept/history/?concept=duration_risk HTTP/1.1" 200 979
+[25/Jun/2026 15:52:03] "GET /graph/api/concept/videos/?concept=bond_strategy HTTP/1.1" 200 193
+[25/Jun/2026 15:52:47] "GET /graph/api/concept/videos/?concept=inheritance_tax HTTP/1.1" 200 996
+[25/Jun/2026 15:52:58] "GET /graph/api/concept/videos/?concept=dep_digital HTTP/1.1" 200 843
+[25/Jun/2026 15:53:12] "GET /graph/api/concept/videos/?concept=dep_protection HTTP/1.1" 200 942
+[25/Jun/2026 15:53:12] "GET /graph/api/concept/history/?concept=dep_protection HTTP/1.1" 200 965
+[25/Jun/2026 15:53:34] "GET /graph/api/concept/history/?concept=dep_protection HTTP/1.1" 200 965
+[25/Jun/2026 15:53:34] "GET /graph/api/concept/videos/?concept=dep_protection HTTP/1.1" 200 942
+[25/Jun/2026 15:53:38] "GET /graph/api/concept/videos/?concept=mac_fx HTTP/1.1" 200 873
+[25/Jun/2026 15:56:36] "GET /graph/api/concept/videos/?concept=mac_global_issue HTTP/1.1" 200 514
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\taxonomy.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:01:37
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+[25/Jun/2026 15:56:52] "GET /graph/api/concept/videos/?concept=re_finance_product HTTP/1.1" 200 960
+C:\Users\SSAFY\Desktop\last_pjt\report\skeleton\neuromap\taxonomy.py changed, reloading.
+Performing system checks...
+
+System check identified no issues (0 silenced).
+June 25, 2026 - 15:56:47
+Django version 6.0.6, using settings 'config.settings'
+Starting development server at http://127.0.0.1:8000/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.0/howto/deployment/
+Watching for file changes with StatReloader
+[25/Jun/2026 15:59:48] "GET /accounts/api/session/ HTTP/1.1" 200 19
+[25/Jun/2026 15:59:48] "GET /graph/api/ HTTP/1.1" 200 21578
+[25/Jun/2026 15:59:56] "GET /graph/api/concept/videos/?concept=fraud_prevention HTTP/1.1" 200 969
+[25/Jun/2026 16:01:55] "GET /graph/api/concept/history/?concept=beh_bias HTTP/1.1" 200 1011
+[25/Jun/2026 16:01:55] "GET /graph/api/concept/videos/?concept=beh_bias HTTP/1.1" 200 185
+[25/Jun/2026 16:01:58] "GET /graph/api/concept/history/?concept=dep_protection HTTP/1.1" 200 965
+[25/Jun/2026 16:01:58] "GET /graph/api/concept/videos/?concept=dep_protection HTTP/1.1" 200 894
+[25/Jun/2026 16:02:16] "GET /graph/api/concept/history/?concept=beh_return_calc HTTP/1.1" 200 1031
+[25/Jun/2026 16:02:16] "GET /graph/api/concept/videos/?concept=beh_return_calc HTTP/1.1" 200 788

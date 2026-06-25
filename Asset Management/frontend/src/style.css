@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind v4는 @import "tailwindcss"만 쓰면 구버전 tailwind.config.js의 theme.extend를
+ * 자동으로 읽지 않는다. 그래서 bg-primary/text-primary 등이 전혀 생성되지 않고 있었고,
+ * 그 결과 버튼이 배경 없이 기본 글자색만 남아 "배경=글자색처럼 안 보이는" 버그가 났다.
+ * v4 방식인 @theme로 직접 선언해 확실히 생성되도록 한다.
+ */
+@theme {
+  --color-primary: #7c3aed;
+  --color-primary-dark: #6d28d9;
+  --color-primary-light: #f3effe;
+}
+
+body {
+  margin: 0;
+  background-color: #f9fafb;
+}
